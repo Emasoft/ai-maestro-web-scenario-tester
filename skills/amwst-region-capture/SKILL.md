@@ -95,6 +95,11 @@ Playwright surface the dev-browser build exposes.
 
 ## API notes
 
+This skill is loaded on demand by the amwst-scenario-runner when a step needs
+visual verification — it is NOT listed in any agent `skills:` frontmatter (the
+"Preloaded via the amwst-scenario-runner skills frontmatter" wording in the
+description is stale).
+
 - `page.screenshot({clip})` and `page.evaluate(fn, arg)` are core Playwright and
   reliably present in the sandbox.
 - `locator.ariaSnapshot()` / `getByRole()` are newer; the helper only uses them on a

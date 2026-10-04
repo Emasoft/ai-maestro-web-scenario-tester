@@ -78,7 +78,14 @@ scenario_list = state.get("scenario_list", [])
 scenarios = state.get("scenarios", {})
 
 # ---- Aggregate counts ----
-done = [s for s in scenario_list if scenarios.get(s, {}).get("status") == "done"]
+# The cron prompt sets status="done"; the Rule-13 schema example predates the
+# state-machine/verdict split and declares passed|failed|partial|stuck. All five
+# leave the pending queue, but ONLY done/passed count as Done: failed|partial|stuck
+# are terminal yet unsuccessful — lumping them in would report a failed batch as
+# "Done: N" (adversarial-review finding F1). The summary line breaks out the
+# verdict tallies either way.
+done = [s for s in scenario_list if scenarios.get(s, {}).get("status") in ("done", "passed")]
+terminal_unsuccessful = [s for s in scenario_list if scenarios.get(s, {}).get("status") in ("failed", "partial", "stuck")]
 pending = [s for s in scenario_list if scenarios.get(s, {}).get("status") in ("pending", "in_progress")]
 verdicts = {"PASS": 0, "FAIL": 0, "PARTIAL": 0, "STUCK": 0}
 total_bugs_fixed = 0
@@ -155,6 +162,7 @@ lines.append(f"**Started:** {started_at}")
 lines.append(f"**Base branch:** {base_branch}")
 lines.append(f"**Total scenarios in batch:** {len(scenario_list)}")
 lines.append(f"**Done:** {len(done)} (PASS: {verdicts['PASS']}, PARTIAL: {verdicts['PARTIAL']}, FAIL: {verdicts['FAIL']}, STUCK: {verdicts['STUCK']})")
+lines.append(f"**Terminal-unsuccessful (failed/partial/stuck):** {len(terminal_unsuccessful)}")
 lines.append(f"**Pending/Stalled:** {len(pending)}")
 lines.append(f"**Bugs fixed in place (Phase 1):** {total_bugs_fixed} across {len(all_fix_shas)} commits")
 lines.append(f"**Proposals pending approval:** {p0_total} P0, {p1_total} P1, {p2_total} P2, {p3_total} P3")

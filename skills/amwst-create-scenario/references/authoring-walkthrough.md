@@ -38,11 +38,11 @@ Ask the user a structured set of questions. Do not dump them all at once — int
 7. **ui_sections** — list of UI areas touched, in `Section -> Tab -> Element` arrow notation
 8. **data_produced** — every artifact created during the test, with lifecycle notes
 9. **prerequisites** — testable preconditions (server up, credential set, CLI binary installed, etc.)
-10. **credential** (if the project has a re-auth gate — Rule 12) — the actual value in quotes, referenced verbatim in steps
+10. **credential** (if the project has a re-auth gate — Rule 12) — the env var NAME or the `governancePasswordRef` form only. NEVER ask for, write down, or reference the secret's value: a scenario file is committed and published, and Rule 12's hard invariant is THE PASSWORD NEVER PASSES THROUGH A MODEL.
 11. **phases** — the sequence of test phases (always start with Phase 0 SAFE-SETUP and end with Phase CLEANUP)
 12. **steps** — the numbered sequence of steps within each phase (S001, S002, ...)
 
-If the project has a credential/re-auth concept, ask the user for the value verbatim. Do not invent or guess — it must be referenced verbatim in steps.
+If the project has a credential/re-auth concept, ask the user only for the env var NAME (e.g. `MYAPP_TEST_PASSWORD`) or the config `governancePasswordRef` (`env:MYAPP_TEST_PASSWORD`). Never ask for or record the secret's value — the helper resolves it at runtime from the environment (Rule 12). Steps name the sudo-modal helper; they never spell the credential.
 
 ## Step 4 — Draft the frontmatter
 
@@ -66,7 +66,7 @@ Each step is a `####` heading with this exact structure:
 
 ```markdown
 #### S<NNN>: <imperative action description>
-- **Action:** <exact UI sequence — button labels, field values, credentials verbatim>
+- **Action:** <exact UI sequence — button labels, field values, helper names; never a credential value>
 - **Goal:** <one verifiable assertion>
 - **Creates:** <list of artifacts or "nothing">
 - **Modifies:** <list of state changes or "nothing">

@@ -35,6 +35,11 @@ unless a run-sentinel file exists. **As the run owner, you create that sentinel
 at run START and delete it at run END** — that is what arms the guard for the
 duration of the run and disarms it afterward.
 
+A single sentinel covers the whole dispatch, including PARALLEL runner forks —
+but the disarm (step 9) must run only AFTER every fork of the batch has
+returned: deleting the sentinel while any runner is still executing leaves the
+rest of the batch unguarded.
+
 Sentinel path (gitignored): `${CLAUDE_PROJECT_DIR}/.claude/scenario_is_running.json`
 
 - **At run START (before forking any `amwst-scenario-runner`):**

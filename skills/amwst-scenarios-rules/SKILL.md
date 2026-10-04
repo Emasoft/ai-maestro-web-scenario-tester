@@ -12,7 +12,7 @@ disable-model-invocation: true
 
 ## Overview
 
-Scenario rules for browser-driven UI testing of any web project. Every scenario runner and improvement implementer MUST follow them. Preloaded into subagents via the `skills:` frontmatter field, so the rules are always in context before the runner opens the scenario file.
+Scenario rules for browser-driven UI testing of any web project. Every scenario runner and improvement implementer MUST follow them. NOTE: no plugin agent lists this skill in its `skills:` frontmatter (the agents preload only `the-skills-menu`), so load it explicitly via the Skill tool at run start before reading any scenario file.
 
 Single source of truth: `${CLAUDE_PLUGIN_ROOT}/references/SCENARIOS_TESTS_RULES.md` (the bundled canonical text). A consuming project MAY override it with its own copy at `${CLAUDE_PROJECT_DIR}/tests/scenarios/SCENARIOS_TESTS_RULES.md` — prefer the consumer copy when it exists, else read the bundled one. Update the canonical doc, not this summary.
 
@@ -57,7 +57,7 @@ Copy this checklist and track your progress:
 
 ## Output
 
-Preloaded skill — no direct output. Visible artifacts are the scenario report, timestamped screenshots, and improvement proposals file.
+Reference skill — no direct output. Visible artifacts are the scenario report, timestamped screenshots, and improvement proposals file.
 
 ## Error Handling
 

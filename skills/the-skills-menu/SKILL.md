@@ -47,19 +47,19 @@ The web-scenario-tester plugin ships the operational skills below. Pick the one 
 
 | # | Skill | What it does |
 |---|-------|--------------|
-| 1 | `amwst-create-scenario` | >- |
-| 2 | `amwst-edit-scenario` | >- |
-| 3 | `amwst-implement-scenarios-proposals` | >- |
-| 4 | `amwst-improve-scenario` | >- |
-| 5 | `amwst-phase-execute` | >- |
-| 6 | `amwst-phase-fixasyougo` | >- |
-| 7 | `amwst-phase-proposals` | >- |
-| 8 | `amwst-region-capture` | >- |
-| 9 | `amwst-run-scenario` | >- |
-| 10 | `amwst-run-scenarios-batch` | >- |
-| 11 | `amwst-scenarios-rules` | >- |
-| 12 | `amwst-step-batch` | >- |
-| 13 | `amwst-validate-scenario` | >- |
+| 1 | `amwst-create-scenario` | Author a new `.scen.md` scenario, validate it, bump NEXT_SCEN_NUMBER. |
+| 2 | `amwst-edit-scenario` | Apply a targeted edit to an existing scenario and re-validate. |
+| 3 | `amwst-implement-scenarios-proposals` | Bridge approved P0 proposals to the implementer agent (worktree). |
+| 4 | `amwst-improve-scenario` | Post-run analysis of a scenario's history; proposes scenario-file edits. |
+| 5 | `amwst-phase-execute` | The per-step execute loop: one-step greppable reads, scoped snapshots, clipped screenshots. |
+| 6 | `amwst-phase-fixasyougo` | The fix loop on a failed step: scoped diagnosis, leantool wrappers, rebuild + retry. |
+| 7 | `amwst-phase-proposals` | The 11th-HOUR analysis producing the P0-P3 proposals file. |
+| 8 | `amwst-region-capture` | Token-cheap clipped screenshots + scoped aria snapshots. |
+| 9 | `amwst-run-scenario` | Run ONE scenario end-to-end: fork runner, then proposer; owns the write-guard sentinel. |
+| 10 | `amwst-run-scenarios-batch` | Run a range/list unattended; state-machine-driven; consolidates proposals. |
+| 11 | `amwst-scenarios-rules` | Summary of the 14 mandatory scenario rules. |
+| 12 | `amwst-step-batch` | Run many deterministic UI steps in ONE dev-browser call, stopping at the first failed assertion. |
+| 13 | `amwst-validate-scenario` | Lint a `.scen.md` (frontmatter, phases, steps, password guard) before a run or commit. |
 
 All entries above are invoked as
 `Skill({skill: "web-scenario-tester:<name>"})`.

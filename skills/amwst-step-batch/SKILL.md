@@ -64,6 +64,9 @@ waitForSelector/waitForFunction`).
 Confirm the dev-browser sandbox exposes `page.click/fill/press/goto/waitForSelector/
 waitForFunction/waitForTimeout` (core Playwright; expected present). Add a `sudo` step
 type if a password modal needs in-batch handling (otherwise break the turn for it).
+This skill is loaded on demand by the amwst-scenario-runner during Phase C — it is
+NOT listed in any agent `skills:` frontmatter (the "Preloaded" wording in the
+description is stale).
 
 ## Done when
 

@@ -1053,6 +1053,8 @@ Note: there are NO fields for `fix_branch`, `pr_url`, `pr_state` — those belon
 
 The cron prompt mutates this file atomically (write to `.tmp`, then rename) at every transition.
 
+**Status vocabulary:** the state machine uses `pending | in_progress | done`; the runner outcome lives in the separate `verdict` field (`PASS | FAIL | PARTIAL | STUCK`). `generate-consolidated-proposals.sh` counts a scenario as Done when `status` is `done` or `passed`; `failed | partial | stuck` are terminal-but-unsuccessful and reported in their own line.
+
 ### The cron fire prompt (verbatim — this IS the Phase 1 autonomous loop)
 
 The cron prompt is intentionally short — it delegates the state machine to `tests/scenarios/scripts/state-machine-tick.sh`, which encapsulates stale-detection, queue advancement, and phase transitions. The cron's only job is to read the script's verdict and act on it.
@@ -1262,7 +1264,7 @@ worktrees should be minimal. Implementation is fast.
 ### SCEN-018 FAIL
 - **Reason:** <one-line>
 - **Report:** reports/scenarios-runner/SCEN-018_<ts>.report.md
-- **Screenshots:** tests/scenarios/screenshots/SCEN-018_<RUN_ID>/ (kept because verdict != PASS)
+- **Screenshots:** reports/scenarios-runner/screenshots/SCEN-018_<RUN_ID>/ (kept because verdict != PASS)
 - **Recommended action:** re-run manually after investigating, or delete the scenario if it's no longer relevant
 
 ## Rate-limit events during this batch

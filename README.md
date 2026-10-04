@@ -154,17 +154,20 @@ and reads an optional config file:
 ${CLAUDE_PROJECT_DIR}/tests/scenarios/scenarios.config.json
 ```
 
-Common keys:
+Common keys (the full key-by-key contract lives in
+`references/scenarios.config.README.md`):
 
 | Key | Meaning |
 |---|---|
 | `scenariosDir` | Where scenarios live (default `tests/scenarios/`). |
-| `scenarioExt` | Scenario file extension (default `.scen.md`). |
-| `appUrl` | Base URL of the running app under test. |
-| `startCommand` | How to start the app (used by SAFE-SETUP). |
-| `buildCommand` | How to build the app (used by FIX-AS-YOU-GO). |
-| `healthCheck` | URL/command to confirm the app is up. |
-| `reportsDir` | Where reports + proposals + screenshots are written. |
+| `browserInstance` | The named `dev-browser` Chromium instance every scenario shares. |
+| `dashboardUrl` | Base URL of the running app under test. |
+| `healthEndpoint` | URL that returns HTTP 200 when the app is up (probed before a batch). |
+| `governancePasswordRef` | Reference to the test login/sudo password — `env:VAR_NAME`, never the literal secret. |
+| `helpersScript` | Path to the project's dev-browser helper functions (login, sudo modal, CRUD). |
+| `typeCheckCommand` / `buildCommand` / `testCommand` / `restartCommand` | Used by FIX-AS-YOU-GO and the improvement implementer. |
+| `targetBranch` | The branch Phase-1 fix commits land on and Phase-3 worktrees branch off. |
+| `writeGuardAllowlist` | Extra absolute write-roots the subagent write-guard permits. |
 
 The agent resolves plugin-internal assets via `${CLAUDE_PLUGIN_ROOT}` (read-only)
 and consumer-project paths via `${CLAUDE_PROJECT_DIR}`.
@@ -176,7 +179,7 @@ scaffold `tests/scenarios/` (with a starter `scenarios.config.json` and the
 example scenarios to copy from):
 
 ```bash
-"${CLAUDE_PLUGIN_ROOT}/bin/init-scenarios-folder.sh"
+bash "${CLAUDE_PLUGIN_ROOT}/scripts/init-scenarios-folder.sh"
 ```
 
 After that, drop your own `.scen.md` files in `tests/scenarios/` and run them.
