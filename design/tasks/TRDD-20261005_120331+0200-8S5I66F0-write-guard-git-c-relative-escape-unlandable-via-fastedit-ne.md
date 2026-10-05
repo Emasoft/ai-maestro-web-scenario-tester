@@ -4,7 +4,7 @@ title: Write-guard git -C relative escape unlandable via fastedit - needs manual
 column: blocked
 status: tasked
 created: 2026-10-05T12:03:31+0200
-updated: 2026-10-05T12:06:43+0200
+updated: 2026-10-05T12:16:13+0200
 current-owner: main-agent@ai-maestro-web-scenario-tester
 created-by: main-agent@ai-maestro-web-scenario-tester
 task-type: bugfix
@@ -16,8 +16,12 @@ approved: true
 approval-judge: main-agent@ai-maestro-web-scenario-tester
 approval-datetime: 2026-10-05T12:03:31+0200
 unblock-when: [decision: user grants a hand-edit or a fastedit-mandate exemption for scripts/amwst_subagent-write-guard.sh]
-blocked-by: decision:user-hand-edit-or-mandate-exemption
+ 
 pre-block-column: todo
+blocker-probe: cat scripts/amwst_subagent-write-guard.sh | grep -c "grep -E '^/'"
+blocker-holds-if: match:[1-9]
+blocked-by: gh:Emasoft/ai-maestro-web-scenario-tester#1
+blocker-probe-canary: match:[0-9]
 ---
 
 # Write-guard git -C relative escape unlandable via fastedit - needs manual edit or mandate exemption
