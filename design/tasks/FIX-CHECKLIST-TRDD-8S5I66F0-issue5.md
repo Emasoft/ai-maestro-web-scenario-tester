@@ -1,5 +1,7 @@
 # Fix-landing checklist — TRDD-8S5I66F0 / issue #5 (write-guard git -C relative escape)
 
+> CONDITIONAL on the user's disposition: if issue #5 is closed wontfix or the fix is abandoned, the Land/Probe/Close-out sections are dead text — do not execute them. Corpus-inert by design (non-TRDD, verified: trddgrep lint exit 0, no findings name this file).
+
 Assembled 2026-10-05 from nine review rounds; single list so the fixer meets one artifact, not three.
 Card: `design/tasks/TRDD-20261005_120331+0200-8S5I66F0-*.md` (frozen). Issue: Emasoft/ai-maestro-web-scenario-tester#5.
 
@@ -11,7 +13,7 @@ Card: `design/tasks/TRDD-20261005_120331+0200-8S5I66F0-*.md` (frozen). Issue: Em
 ## Land
 
 - [ ] Apply the chosen shape to `scripts/amwst_subagent-write-guard.sh` (replacement block inlined in the card; 2b spec on issue #5).
-- [ ] Add pin test to `tests/test_write_guard.py` — cwd where resolution lands OUTSIDE every allowlist root (not `.claude/worktrees/`, whose `../..` is the allowed project root); assert block message fires.
+- [ ] Add pin test to `tests/test_write_guard.py` — mirror `test_bash_cd_relative_escape_is_blocked`'s `outside_root` pattern (`/var/tmp`-rooted `outer/inner/proj` cwd, outside every allowlist root); assert block message fires. Do NOT use `.claude/worktrees/` — vacuous (its `../..` is the allowed project root), and that nesting is one tool's convention, not where all worktrees live.
 - [ ] `bash -n` on the guard; `uv run pytest tests/ -q` full suite.
 
 ## Probe (blocker-probe on the card)
