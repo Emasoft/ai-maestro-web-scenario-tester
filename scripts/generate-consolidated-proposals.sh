@@ -199,6 +199,18 @@ if pending:
     lines.append("")
 
 # Phase 2 — approval section
+
+if terminal_unsuccessful:
+    lines.append("## Terminal-unsuccessful scenarios")
+    lines.append("")
+    lines.append("These left the queue without success — investigate before approving proposals below.")
+    lines.append("")
+    lines.append("| Scenario | Status | Started | Last stuck reason | Retries |")
+    lines.append("|----------|--------|---------|-------------------|---------|")
+    for s in terminal_unsuccessful:
+        e = scenarios[s]
+        lines.append(f"| {s} | {e.get('status','?')} | {e.get('started_at') or '—'} | {e.get('last_stuck_reason') or '—'} | {e.get('retries', 0)} |")
+    lines.append("")
 lines.append("## Phase 2 — your turn: approve proposals for Phase 3 implementation")
 lines.append("")
 lines.append("Below is every P0/P1/P2/P3 proposal from every scenario in this batch.")

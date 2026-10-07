@@ -43,14 +43,14 @@ author: web-scenario-tester examples
 
 # Scenario: Example smoke test — homepage loads and primary navigation works
 
-A minimal, read-only smoke test for any generic web app. Replace `appUrl`, the
+A minimal, read-only smoke test for any generic web app. Replace `dashboardUrl`, the
 heading text, and the nav link label with your app's real values via
 `scenarios.config.json` and the step Actions below.
 
 ## Phase 0: SAFE-SETUP
 
 #### S001: Launch the browser and open the homepage
-- **Action:** Via dev-browser, open a page named `app` and navigate to the app's base URL (the `appUrl` from `tests/scenarios/scenarios.config.json`). Wait for the document to finish loading.
+- **Action:** Via dev-browser, open a page named `app` and navigate to the app's base URL (the `dashboardUrl` from `tests/scenarios/scenarios.config.json`). Wait for the document to finish loading.
 - **Goal:** The homepage responds with HTTP 200 and the page is fully loaded.
 - **Creates:** nothing
 - **Modifies:** nothing
