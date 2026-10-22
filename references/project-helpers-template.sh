@@ -7,7 +7,7 @@
 # tests/scenarios/scripts/dev-browser-helpers/<yourapp>-helpers.sh), then
 # implement the 3 REQUIRED functions for YOUR app's specific DOM.
 #
-# The scenario-runner sources this script (Rule 8) before every scenario run
+# The amwst-scenario-runner sources this script (Rule 8) before every scenario run
 # and calls these functions to drive your app's UI through `dev-browser`.
 #
 # ─────────────────────────────────────────────────────────────────────────

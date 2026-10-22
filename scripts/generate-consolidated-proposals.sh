@@ -216,7 +216,7 @@ lines.append("")
 lines.append("Below is every P0/P1/P2/P3 proposal from every scenario in this batch.")
 lines.append("**To approve, mark the checkbox `[x]`** next to it. Save this file when done.")
 lines.append("")
-lines.append("Phase 3 implementation runs only on approved items via `/run-scenarios-batch --improve <batch-id>`.")
+lines.append("Phase 3 implementation runs only on approved items via `/amwst-run-scenarios-batch --improve <batch-id>`.")
 lines.append("")
 
 for prio in ("P0", "P1", "P2", "P3"):
@@ -242,10 +242,10 @@ lines.append("")
 lines.append("After checking approval boxes above, run:")
 lines.append("")
 lines.append("```bash")
-lines.append(f"/run-scenarios-batch --improve {batch_id}")
+lines.append(f"/amwst-run-scenarios-batch --improve {batch_id}")
 lines.append("```")
 lines.append("")
-lines.append("Each approved proposal is implemented in its own isolated git worktree by `scenario-improvement-implementer`. Worktree branches return as draft PRs for your review/merge — never auto-merged.")
+lines.append("Each approved proposal is implemented in its own isolated git worktree by `amwst-scenario-improvement-implementer`. Worktree branches return as draft PRs for your review/merge — never auto-merged.")
 
 with open(out_path, "w") as f:
     f.write("\n".join(lines))

@@ -14,7 +14,7 @@ full-length rules text is bundled once at the plugin root:
 ${CLAUDE_PLUGIN_ROOT}/references/SCENARIOS_TESTS_RULES.md
 ```
 
-Read that file for the complete 14-rule spec (Rule 0 + Rules 1-14), the
+Read that file for the complete 15-rule spec (Rule 0 + Rules 1-14), the
 scenario file format, the device-emulation presets, the phase/step templates,
 the autonomous-batch cron protocol, and the non-negotiable cleanup order.
 
@@ -29,4 +29,4 @@ ${CLAUDE_PROJECT_DIR}/tests/scenarios/SCENARIOS_TESTS_RULES.md
 (seeded by `init-scenarios-folder.sh` from the bundled copy). Prefer the
 consumer copy when it exists; otherwise read the bundled one.
 
-A short summary of all 14 rules lives in this skill's `SKILL.md`.
+A short summary of all 15 rules lives in this skill's `SKILL.md`.
