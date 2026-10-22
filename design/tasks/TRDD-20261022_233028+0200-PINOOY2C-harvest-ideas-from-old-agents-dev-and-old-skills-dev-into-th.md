@@ -4,7 +4,7 @@ title: Harvest ideas from old_agents_dev and old_skills_dev into the plugin
 column: dev
 status: tasked
 created: 2026-10-22T23:30:28+0200
-updated: 2026-10-22T23:30:28+0200
+updated: 2026-10-22T23:37:20+0200
 current-owner: main-agent@ai-maestro-web-scenario-tester
 created-by: main-agent@ai-maestro-web-scenario-tester
 task-type: refactor
@@ -21,8 +21,8 @@ approval-datetime: 2026-10-22T23:30:28+0200
 
 ## ⏵ STATE — READ THIS FIRST ON RESUME (authoritative; supersedes the body) — 2026-10-22
 
-- PHASE: 1 of 3 (read-only comparison) — IN PROGRESS: six workers dispatched 2026-10-22 (groups runner, parallel, implementer, rules-step-capture, authoring, batch), one report each under `reports/harvest-old/`. Do NOT re-dispatch them.
-- NEXT ACTION: integrity check first — the old folders are NOT git-tracked, so verify they are unchanged: `shasum -c`-style compare against `reports/harvest-old/old-folders-baseline.sha` (taken just after dispatch) plus `find old_agents_dev old_skills_dev -newer docs_dev/harvest-old-worker-spec.md` (catches edits before the baseline); `git status` must show no plugin changes. Then: confirm all six reports exist (re-run any missing group); then phase 2 — treat every worker "harvest" verdict as a lead, confirm absence with a plugin-wide search (`skills/`, `agents/`, `scripts/`, `references/`, commands, README) before it enters the checklist, spot-check one "moved" citation per report, and merge ideas two groups harvested into different files.
+- PHASE: 2 of 3 DONE — six reports in `reports/harvest-old/`, integrity verified (old folders unchanged vs baseline, no -newer files, clean git status). Phase 3 (writes) next.
+- NEXT ACTION: phase 3 — apply the Harvest checklist with fastedit, one worker per file set, staggered: A1-A3 (RULES doc), B1+B2+E (skills/agents pointers), C, D. Main agent commits each with TRDD-PINOOY2C in the subject. Writer prompts pin "14 rules; never change the count". After phase 3 re-run the old-folder sha compare (if the baseline file is missing, re-baseline and say so). Then file the F follow-up TRDD.
 - No blocker. The previously uncommitted working-tree edits (amwst- renames, a 14→15 rule-count change) were committed in 504bcb8; the inconsistent 15 count was reverted to 14 in a27adba (canonical doc: Rule 0 preamble + Rules 1-14).
 - `old_agents_dev/` and `old_skills_dev/` are READ-ONLY (user directive). Never edit, move or delete them.
 
@@ -73,7 +73,17 @@ Before marking a hunk missing, search the plausible destinations: `skills/amwst-
 
 ## Harvest checklist
 
-(filled in phase 2)
+Phase 2 synthesis 2026-10-22 from the six reports in `reports/harvest-old/`, reconciled with two adversarial reviews and the advisor. Every item below was confirmed absent by grep before listing.
+- [ ] A1. RULES (`references/SCENARIOS_TESTS_RULES.md`) Rule 0: add one UNCONDITIONAL sentence (never alter the system under test to make a step pass; a PASS bought by intervening is worse than a FAIL) plus a CONDITIONAL sub-rule 0.b "Observe, don't drive" — when the app under test hosts autonomous actors (AI agents, workers, schedulers): brief once through the chat section, then stop and watch; never nudge, hint, re-prompt or do its work; answer only permission prompts and direct questions; a stall/silence is the finding. Sources: runner H1, rules-step-capture #4, authoring #1/#9/#13, implementer H1.
+- [ ] A2. RULES Rule 4: 2 generic lines — Rule 0.b and Rule 4 are one loop: if a component does not do what the step expects, fix its cause in code/config and retry the same step; never supply its output by hand through the UI or its chat. Source: rules-step-capture #5, runner row 6.
+- [ ] A3. RULES How-To "Talk to your agents" (~L1376-1388) and "Read-only monitoring" bullet (~L1416 "type via CDP"): DEFECT — tells the runner to type into the read-only terminal and "Push it to act. Don't let agents slack", contradicting Rule 0 (L13-30). Rewrite surgically to be 0/0.b-consistent; keep the doc's existing ai-maestro nouns (doc-wide generalization is out of scope).
+- [ ] B1. Pointers (no paraphrase): `agents/amwst-scenario-runner.md` one-line pointer to Rule 0.b in "Who you are"; `skills/amwst-improve-scenario/SKILL.md` step-5 pattern "Rule 0 hand-holding = regression, propose an app-side fix"; `skills/amwst-implement-scenarios-proposals/SKILL.md` screening line + error-table row (REFUSE proposals whose fix is the user nudging an agent), one mirror line in `references/p0-implementation-patterns.md` Step 3.
+- [ ] B2. List additions: add Rule 0 to the enforced-rules lists in create-scenario (checklist + step 6) and edit-scenario (re-validate list); scenarios-rules SKILL summary gets one "0." line. COUNT STAYS 14 (Rule 0 preamble + Rules 1-14); reword `skills/amwst-scenarios-rules/references/SCENARIOS_TESTS_RULES.md:17` to "the 14 rules plus the Rule 0 preamble". Dropped per review: step-batch and region-capture Rule-0 pointers (redundant).
+- [ ] C. `skills/amwst-phase-fixasyougo/SKILL.md` section 3: if the fixed artifact is re-read at runtime (skill, rule, prompt file), hot-swap it and retry without rebuild/restart; fix only what blocks the current step. Source: runner H2.
+- [ ] D. DEFECT: `agents/amwst-parallel-tester-agent.md:54` and `agents/amwst-scenario-runner.md:28-29` say the write-guard is "installed by the consuming project"; README, main agent and `hooks/hooks.json` say it ships with the plugin. Fix wording; separate commit.
+- [ ] E. `skills/amwst-region-capture/SKILL.md` vision bullet: optional compact answer form VERDICT (yes/no/partial/undeterminable) + one EVIDENCE line; say undeterminable rather than guess. Source: screenshot-interpreter.
+- [ ] F. DEFERRED to its own TRDD (code feature, not prose): per-scenario fixture preflight with `preflight_skipped` status + self-heal in `scripts/state-machine-tick.sh`, Rule 13 and `generate-consolidated-proposals.sh`. The old implementation is not in the old folders; design fresh with a test. Ask the user whether the old tick script exists.
+- Considered, not harvested: agent `effort:` frontmatter (per-install tuning); re-adding screenshot-interpreter as an agent (runner is already Opus); authoring "fixed-bug" labels are mostly renames (no write either way).
 
 ## Approval log
 
