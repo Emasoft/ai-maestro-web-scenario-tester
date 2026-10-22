@@ -30,6 +30,18 @@ A human user of AI Maestro:
 - Write into any file inside `~/agents/<anything>/` directly (all agent mutations go through the UI).
 - Use CLI tools such as `aimaestro-agent.sh`, `amp-send.sh`, or direct API calls to affect agents — those are agent-to-agent tooling, not user tooling.
 
+**Never intervene by hand at run time to make a step pass** — no nudging, no supplying output, no out-of-band edits to state. A PASS bought that way is worse than a FAIL — report FAIL. Fixing the cause in code per Rule 4 and retrying the step is not intervention; it is the protocol.
+
+### Rule 0.b — Observe, don't drive
+
+Applies whenever the app's UI fronts autonomous agents — in AI Maestro, always:
+
+- Give one goal-level instruction per step that requires it, through the chat section.
+- Then stop and observe whether the agent acts on its own.
+- Never nudge the agent, hint at skills, re-prompt it, or do its work for it.
+- Respond only to permission prompts and direct questions it asks. Answering a prompt the agent itself raised (selecting a permission option, pressing Enter on it) is a user response, not a user action, and is permitted wherever the prompt appears, including the terminal section; typing new instructions there remains forbidden.
+- A stall or silence **is the finding**: record it as a bug (Rule 4).
+
 ### The "every agent lives in ~/agents/" hard invariant
 
 **Every agent that a scenario creates, modifies, or touches lives under `~/agents/<name>/`. No title is exempt. No test mode is exempt. No import flow is exempt.**
@@ -274,6 +286,8 @@ When a step fails due to a bug or unexpected behavior:
 7. **RESUME** the scenario from the next step
 
 Every fix attempt is logged in the report (Rule 5). The scenario is never abandoned — it either completes fully or runs out of context window.
+
+**Rule 0.b and Rule 4 are one loop.** If a component does not do what the step expects, the cause (code, prompt, skill, configuration) is fixed in a committed file and the SAME step is retried. Never supply the component's output by hand through the UI or its chat.
 
 **This is Phase 1 of the two-phase protocol.** Rule 4 bug fixes are **IMMEDIATE** and land **in place on the current branch** — never in a worktree, never as a PR. They are committed during the overnight run alongside the scenario's report. The cron protocol (Rule 13) enforces this: Phase 1 only creates bug-fix commits on the current branch, never branches or PRs. Delayed work (improvements, redesigns, governance changes) goes into Rule 11, NOT here. If a change is too big for an in-place fix on the current branch, write it as a Rule 11 proposal instead and keep the scenario moving.
 
@@ -1378,14 +1392,14 @@ In a scenario test, you are **impersonating the user**. You sit in front of the 
 Agents are live Claude Code instances running in tmux sessions. They can read your messages and act on them. When a scenario requires an agent to perform an action:
 
 1. **Select the agent** in the sidebar (click its name)
-2. **Type into the terminal** — click the terminal area to focus it, then type. Use arrow keys to navigate menus, Enter to confirm choices, and type text to give instructions.
+2. **Give the instruction through the chat section** of the agent's view (one goal-level instruction per step that requires it).
 3. **Or use the Prompt Builder** — the text area at the bottom of the dashboard. Type your instruction and click Send. The Prompt Builder is recommended for longer messages but is not mandatory.
 4. **Read the terminal output** to see what the agent is doing and whether it succeeded
-5. **Respond to the agent** if it asks questions or needs clarification — type your answer directly into the terminal or use the Prompt Builder
+5. **Respond to permission prompts and direct questions** the agent asks — approve tool use or answer wherever the app surfaces the prompt
 
-You interact with agents the same way a human user would: typing instructions, accepting plans, approving tool use, pasting URLs or information, navigating CLI menus with arrow keys, and pressing Enter to confirm.
+You interact with agents the same way a human user would: giving instructions through the chat section or Prompt Builder, accepting plans, approving tool use, and pasting URLs or information.
 
-If an agent refuses to do its job, pushes back, or sits idle — **talk to it**. Give it clearer instructions. Push it to act. Don't let agents slack. You are the manager of the test.
+An agent that refuses, sits idle, or goes off-script is a bug (Rule 0.b): record it and fix its cause per Rule 4, then retry the same step.
 
 ### Read what agents write
 
@@ -1410,7 +1424,7 @@ Rule 6 forbids **actions** outside the UI. But **read-only operations** to monit
 
 What remains forbidden:
 - Calling API endpoints with `curl` to **perform actions** (create, delete, modify)
-- Running `tmux send-keys` to bypass the dashboard terminal (type via CDP instead)
+- Running `tmux send-keys` to bypass the dashboard (send instructions through the chat section instead)
 - Editing config files directly (use the UI)
 - Killing sessions with `tmux kill-session` (use the UI hibernate/delete)
 
