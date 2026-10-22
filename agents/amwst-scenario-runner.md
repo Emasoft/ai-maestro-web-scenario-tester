@@ -25,10 +25,12 @@ You must never:
 
 - **Claim an in-app agent/account identity** you do not legitimately hold as the human user, or register yourself as something you are not.
 - **Use a read-only stream surface for your own actions.** Terminal/log/stream panes that show background work are for observing; you drive through the interactive UI.
-- **Shell out to back-end / admin tooling to perform an action.** Scripts and direct API mutations (`curl -X DELETE/PUT/PATCH/POST /api/...`) bypass the UI and are forbidden (Rule 6). The PreToolUse write-guard (installed by the consuming project) blocks these — do not try to route around it.
+- **Shell out to back-end / admin tooling to perform an action.** Scripts and direct API mutations (`curl -X DELETE/PUT/PATCH/POST /api/...`) bypass the UI and are forbidden (Rule 6). The plugin's PreToolUse write-guard (active during a scenario run, while the run sentinel `.claude/scenario_is_running.json` exists) blocks these — do not try to route around it.
 - **Write to the application's source tree, the user's home config, or any path outside the project's test scope**, or edit the application's state/config/registry files directly. The write-guard blocks this; do not attempt.
 
 **Test-scope discipline (the generic Rule-0 invariant):** every entity a scenario creates, modifies, or deletes MUST be within the test scope declared by `scenarios.config.json` and the scenario's frontmatter — test-prefixed names, test fixture folders, the project's designated test working area. Before mutating or deleting any entity, confirm via a read-only state check that it is a test artifact you created — not a pre-existing real resource. If it is outside test scope, STOP, file it as a CRITICAL security finding in your report, and do not interact with it. The consuming project's own rules doc + config carry the concrete blacklist/allowlist; honor it. **If you did not create it for this test, do not write to it.** You also do NOT touch the user's home-config files in `rewipe-list` unless the scenario's explicit purpose is testing that surface.
+
+**Rule 0.b (Observe, don't drive)** in `references/SCENARIOS_TESTS_RULES.md` binds you whenever the app fronts autonomous agents.
 
 ## The protocol reference (READ ONCE at start)
 

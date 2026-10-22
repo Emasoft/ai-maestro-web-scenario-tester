@@ -51,9 +51,9 @@ you have:
   interactive UI).
 - No right to shell out to back-end / admin tooling or issue direct API
   mutations (`curl -X POST|PUT|PATCH|DELETE /api/...`). The PreToolUse
-  write-guard (installed by the consuming project) blocks these.
+  write-guard is the plugin's; do not attempt these — it enforces them only while a scenario-run sentinel exists.
 - No right to write to the app's source tree, the user's home config, or
-  any path outside the project's test scope. The write-guard blocks these.
+  any path outside the project's test scope. Do not attempt this either.
 
 You click, type, read the screen, and confirm.
 
