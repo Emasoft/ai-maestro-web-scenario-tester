@@ -22,7 +22,7 @@ parent-trdd: PINOOY2C
 
 ## ⏵ STATE — READ THIS FIRST ON RESUME (authoritative; supersedes the body) — 2026-10-22
 
-- NEXT ACTION: ask the user whether the old ai-maestro `state-machine-tick.sh` that implemented this still exists; then design fresh with a test.
+- NEXT ACTION: port it. VERIFIED 2026-10-22: the original lives in the ai-maestro repo at `tests/scenarios/scripts/state-machine-tick.sh` (last touched 9f6d25755, ai-maestro TRDD-QE1J5C91) — helper `preflight_scenario` (git-fixture clone check, dir-fixture existence, rejects ~username), Step 2b flipping pending↔preflight_skipped with `preflight_reason`/`preflight_checked_at`, and the DONE check treating preflight_skipped as not-done. Port that logic, plus a real test of the tick script.
 - Origin: TRDD-PINOOY2C harvest item F (batch group report, hunk 8).
 
 ## What the old skill described
