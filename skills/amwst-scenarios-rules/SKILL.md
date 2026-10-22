@@ -38,7 +38,7 @@ Copy this checklist and track your progress:
 - [ ] Do 11th-hour analysis at the end
 - [ ] Write every report under the project-root `reports/` (REPORTS-TO-PROJECT-ROOT)
 
-### The 15 rules (summary)
+### The 14 rules (summary)
 
 1. **CLEAN-AFTER-YOURSELF** — Revert to pre-test state. Undo efficiently, not step-by-step.
 2. **0-IMPACT** — Never mutate existing user resources. Create test-prefixed elements, delete on cleanup.
@@ -87,7 +87,7 @@ Incorrect: `screenshots/SCEN-009/baseline.png` — no timestamp, wrong format, c
 - [references/SCENARIOS_TESTS_RULES.md](references/SCENARIOS_TESTS_RULES.md) — a pointer to the canonical rules doc bundled at the plugin root (`${CLAUDE_PLUGIN_ROOT}/references/SCENARIOS_TESTS_RULES.md`).
   - Where the canonical rules live
   - Consumer override location
-- The canonical full-length doc at `${CLAUDE_PLUGIN_ROOT}/references/SCENARIOS_TESTS_RULES.md` carries the frontmatter format, device emulation presets, phase templates, directory structure, scenario file format, and the non-negotiable cleanup order. It contains all 15 rules:
+- The canonical full-length doc at `${CLAUDE_PLUGIN_ROOT}/references/SCENARIOS_TESTS_RULES.md` carries the frontmatter format, device emulation presets, phase templates, directory structure, scenario file format, and the non-negotiable cleanup order. It contains all 14 rules:
   - Rule 0: Who you are in a scenario (you are the human user, not an agent)
   - Rule 1: CLEAN-AFTER-YOURSELF
   - Rule 2: 0-IMPACT
