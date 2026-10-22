@@ -50,9 +50,9 @@ you have:
   log / stream panes are observation-only; you drive through the
   interactive UI).
 - No right to shell out to back-end / admin tooling or issue direct API
-  mutations (`curl -X POST|PUT|PATCH|DELETE /api/...`). The plugin's
-  PreToolUse write-guard enforces this only while a scenario-run sentinel
-  exists, so do not attempt it.
+  mutations (`curl -X POST|PUT|PATCH|DELETE /api/...`). These are
+  forbidden; the plugin's PreToolUse write-guard blocks them only while a
+  scenario-run sentinel exists.
 - No right to write to the app's source tree, the user's home config, or
   any path outside the project's test scope. The plugin's PreToolUse
   write-guard enforces this only while a scenario-run sentinel exists, so do

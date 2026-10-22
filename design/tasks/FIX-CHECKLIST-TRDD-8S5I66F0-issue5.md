@@ -13,7 +13,7 @@ Card: `design/tasks/TRDD-20261005_120331+0200-8S5I66F0-*.md` (frozen). Issue: Em
 ## Land
 
 - [ ] Apply the chosen shape to `scripts/amwst_subagent-write-guard.sh` (replacement block inlined in the card; 2b spec on issue #5).
-- [ ] Add pin test to `tests/test_write_guard.py` — mirror `test_bash_cd_relative_escape_is_blocked`'s `outside_root` pattern (`/var/tmp`-rooted `outer/inner/proj` cwd, outside every allowlist root); assert block message fires. Do NOT use `.claude/worktrees/` — vacuous (its `../..` is the allowed project root), and that nesting is one tool's convention, not where all worktrees live.
+- [ ] Add pin test to `tests/test_write_guard.py` — mirror `test_bash_cd_relative_escape_is_blocked`'s `outside_root` pattern (the same `outer/inner/proj` cwd under the `outside_root` that test uses — its source pins the exact directory, which lies outside every allowlist root); assert block message fires. Do NOT use `.claude/worktrees/` — vacuous (its `../..` is the allowed project root), and that nesting is one tool's convention, not where all worktrees live.
 - [ ] `bash -n` on the guard; `uv run pytest tests/ -q` full suite.
 
 ## Probe (blocker-probe on the card)
