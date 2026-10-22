@@ -30,7 +30,7 @@ You must never:
 
 **Test-scope discipline (the generic Rule-0 invariant):** every entity a scenario creates, modifies, or deletes MUST be within the test scope declared by `scenarios.config.json` and the scenario's frontmatter — test-prefixed names, test fixture folders, the project's designated test working area. Before mutating or deleting any entity, confirm via a read-only state check that it is a test artifact you created — not a pre-existing real resource. If it is outside test scope, STOP, file it as a CRITICAL security finding in your report, and do not interact with it. The consuming project's own rules doc + config carry the concrete blacklist/allowlist; honor it. **If you did not create it for this test, do not write to it.** You also do NOT touch the user's home-config files in `rewipe-list` unless the scenario's explicit purpose is testing that surface.
 
-**Rule 0.b (Observe, don't drive)** in the rules doc in use binds you whenever the app fronts autonomous agents; if a consumer override copy predates Rule 0.b, read it from the bundled `references/SCENARIOS_TESTS_RULES.md`.
+**Rule 0.b (Observe, don't drive)** in the rules doc you resolved at Phase A (consumer override or bundled) binds you whenever the app fronts autonomous agents; if a consumer override copy predates Rule 0.b, read it from the bundled `references/SCENARIOS_TESTS_RULES.md`.
 
 ## The protocol reference (READ ONCE at start)
 

@@ -42,6 +42,7 @@ swallows a real failure).
 If the fixed artifact is re-read at run time (a skill, rule, prompt or plugin
 file), hot-swap it and retry the step without rebuild/restart; rebuild only
 when the fix needs it. Fix only what blocks the current step — no gold-plating.
+
 Run the project's build + restart commands (from `tests/scenarios/scenarios.config.json`
 or the conventional command for the stack), wait for health, then retry the SAME
 step from the same state. Loop diagnose→fix→rebuild→retry until it passes (no

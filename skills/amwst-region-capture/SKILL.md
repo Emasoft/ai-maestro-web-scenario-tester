@@ -88,8 +88,8 @@ Playwright surface the dev-browser build exposes.
 - Default to `scopedAria()`; reach for `captureRegion()` only for genuinely
   pixel-level checks.
 - A clipped image is the right input for a vision model/agent — send it the
-  ~40–320-token clip + one focused question, not a full page. Ask one focused
-  question and expect a compact answer: VERDICT (yes / no / partial /
+  ~40–320-token clip + one focused question, not a full page. Expect a compact
+  answer: VERDICT (yes / no / partial /
   undeterminable) plus one EVIDENCE line; undeterminable beats a guess.
 - Save clips under the per-run dir (see `amwst-scenarios-rules` Rule 10:
   `reports/scenarios-runner/screenshots/SCEN-<NNN>_<RUN_ID>/`), then DROP the image
