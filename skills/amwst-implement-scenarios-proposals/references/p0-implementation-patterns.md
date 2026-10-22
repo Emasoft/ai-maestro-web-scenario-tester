@@ -43,6 +43,8 @@ Build a consolidated list of P0 items grouped by scenario. Count the total.
 
 ## Step 3 — Confirm with the user
 
+Before presenting the list, drop proposals that violate Rule 0.b (see SKILL.md) and record them as rejected.
+
 Present the consolidated list in a compact format:
 
 ```

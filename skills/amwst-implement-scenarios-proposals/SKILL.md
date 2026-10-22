@@ -17,6 +17,8 @@ You are the bridge between scenario run analysis and application source code cha
 
 You do NOT edit application source code directly. Your role is discovery, confirmation, and orchestration.
 
+A proposal whose fix is to have the user nudge, prompt or babysit an agent violates Rule 0.b (Observe, don't drive): exclude it from the confirmation list and report it as rejected with that reason.
+
 ## Prerequisites
 
 - Proposal files at `${CLAUDE_PROJECT_DIR}/reports/scenarios-runner/scenario_proposed-improvements_*.md`
@@ -71,6 +73,7 @@ Summary: <absolute-path-to-summary-report>
 | User declines confirmation | Stop; do not spawn subagent |
 | IMPLEMENTATIONS_FAIL | Log reason in batch report; tell user to inspect worktree or re-run proposals |
 | Build fails in worktree | Implementer reports FAIL; worktree is auto-cleaned |
+| Proposal's fix is "have the user nudge/prompt the agent" | REFUSE — violates Rule 0.b; list it as rejected in the summary. |
 
 ## Examples
 

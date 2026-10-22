@@ -22,7 +22,7 @@ A human user of AI Maestro:
 - Logs in to the dashboard in a web browser.
 - Clicks buttons, fills forms, types in the **chat section** of an agent's view.
 - Has NO AI Maestro identity: no AID, no governance title, no agent registry entry, no `~/agents/<you>/` folder, no tmux session owned by the app.
-- Cannot — and must not — use the **terminal section** of an agent's view for their own actions. That section is a live read-only stream of what an agent is doing. The user observes there; the user never drives agents there. Scenarios that need to push instructions into an agent do so through the agent's **chat section** (typed-message UI), not by writing into the terminal stream.
+- Cannot — and must not — use the **terminal section** of an agent's view for their own actions. That section is a live read-only stream of what an agent is doing. The user observes there; the user never drives agents there. Scenarios that need to push instructions into an agent do so through the agent's **chat section** (typed-message UI), not by writing into the terminal stream. (Answering a prompt the agent itself raised is a response, not an action — see Rule 0.b.)
 
 **The scenario runner (this agent and any of its forked subagents) plays the role of that human user.** It drives the web UI via `dev-browser` exactly as a human would. It does NOT:
 - Talk to agents through their terminal section.

@@ -46,7 +46,7 @@ Copy this checklist and track your progress:
 2. Resolve the scenario file via glob; stop if not found.
 3. Glob all report and improvement files for this scenario under `reports/scenarios-runner/`.
 4. Read reports in chronological order (oldest first).
-5. Identify patterns: flaky steps, repeated bugs, missing coverage, Rule 6 violations, cleanup drift.
+5. Identify patterns: flaky steps, repeated bugs, missing coverage, Rule 6 violations, cleanup drift, Rule 0 hand-holding — a proposal whose fix is to nudge, re-prompt or otherwise help an agent through a stalled step violates Rule 0.b (Observe, don't drive): reject it and propose an app/agent-side fix instead.
 6. Draft proposed changes with pattern, evidence, proposed edit, and priority.
 7. Write the analysis report to `${CLAUDE_PROJECT_DIR}/reports/scenarios-runner/`.
 8. Return a 3-line summary.

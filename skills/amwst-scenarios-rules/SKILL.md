@@ -28,6 +28,7 @@ Single source of truth: `${CLAUDE_PLUGIN_ROOT}/references/SCENARIOS_TESTS_RULES.
 Copy this checklist and track your progress:
 
 - [ ] Read the full rules at startup
+- [ ] Play the human user; observe, don't drive (Rule 0 / 0.b)
 - [ ] CLEAN-AFTER-YOURSELF at end of scenario
 - [ ] Never mutate existing user resources (0-IMPACT)
 - [ ] Backup configs at start (STATE-WIPE CHECKPOINT-SAVE)
@@ -39,6 +40,8 @@ Copy this checklist and track your progress:
 - [ ] Write every report under the project-root `reports/` (REPORTS-TO-PROJECT-ROOT)
 
 ### The 14 rules (summary)
+
+**Rule 0 (preamble, not counted): HUMAN-USER** — you play the human user, never an agent; Rule 0.b: observe, don't drive autonomous agents.
 
 1. **CLEAN-AFTER-YOURSELF** — Revert to pre-test state. Undo efficiently, not step-by-step.
 2. **0-IMPACT** — Never mutate existing user resources. Create test-prefixed elements, delete on cleanup.
