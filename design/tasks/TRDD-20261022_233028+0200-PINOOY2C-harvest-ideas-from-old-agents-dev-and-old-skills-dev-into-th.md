@@ -21,8 +21,8 @@ approval-datetime: 2026-10-22T23:30:28+0200
 
 ## ⏵ STATE — READ THIS FIRST ON RESUME (authoritative; supersedes the body) — 2026-10-22
 
-- PHASE: 1 of 3 (read-only comparison) — not started at card creation.
-- NEXT ACTION: dispatch read-only comparison workers per the pair groups below; each writes a verdict table to `reports/harvest-old/`.
+- PHASE: 1 of 3 (read-only comparison) — IN PROGRESS: six workers dispatched 2026-10-22 (groups runner, parallel, implementer, rules-step-capture, authoring, batch), one report each under `reports/harvest-old/`. Do NOT re-dispatch them.
+- NEXT ACTION: confirm all six reports exist (re-run any missing group); then phase 2 — treat every worker "harvest" verdict as a lead, confirm absence with a plugin-wide search (`skills/`, `agents/`, `scripts/`, `references/`, commands, README) before it enters the checklist, spot-check one "moved" citation per report, and merge ideas two groups harvested into different files.
 - No blocker. The previously uncommitted working-tree edits (amwst- renames, a 14→15 rule-count change) were committed in 504bcb8; the inconsistent 15 count was reverted to 14 in a27adba (canonical doc: Rule 0 preamble + Rules 1-14).
 - `old_agents_dev/` and `old_skills_dev/` are READ-ONLY (user directive). Never edit, move or delete them.
 
