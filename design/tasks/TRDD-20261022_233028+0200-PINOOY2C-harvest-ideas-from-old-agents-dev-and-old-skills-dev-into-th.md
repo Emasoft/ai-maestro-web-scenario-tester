@@ -21,8 +21,8 @@ approval-datetime: 2026-10-22T23:30:28+0200
 
 ## ⏵ STATE — READ THIS FIRST ON RESUME (authoritative; supersedes the body) — 2026-10-22
 
-- PHASE: 2 of 3 DONE — six reports in `reports/harvest-old/`, integrity verified (old folders unchanged vs baseline, no -newer files, clean git status). Phase 3 (writes) next.
-- NEXT ACTION: phase 3 — apply the Harvest checklist with fastedit, one worker per file set, staggered: A1-A3 (RULES doc), B1+B2+E (skills/agents pointers), C, D. Main agent commits each with TRDD-PINOOY2C in the subject. Writer prompts pin "14 rules; never change the count". After phase 3 re-run the old-folder sha compare (if the baseline file is missing, re-baseline and say so). Then file the F follow-up TRDD.
+- PHASE: 3 of 3 nearly DONE — A1-A3 landed in 1946de5, D+B1-runner in 9d9b923, B1-skills/B2/C/E + follow-ups in 2c21464; tests 60/60 pass; old folders unchanged vs baseline. A polish commit (review nits on region-capture, improve step 5/6, edit step 5, fixasyougo blank line, runner Phase-A wording) was in flight. F filed as TRDD-T2ECJYZV.
+- NEXT ACTION: commit the polish edits if `git status` shows them (verify diff first); run the CPV validator (`uv run --no-project --with pyyaml --with jsonschema python <cpv>/scripts/validate_plugin.py <repo>`); tick checklist A1-E; record known limitation: consumer override copies of the rules doc seeded before 1946de5 lack Rule 0.b and nothing detects the drift (possible follow-up: init-scenarios-folder.sh warns when the bundled copy is newer); then move the card to ai_review / complete. Ask the user whether the old tick script for T2ECJYZV exists. Nothing pushed.
 - No blocker. The previously uncommitted working-tree edits (amwst- renames, a 14→15 rule-count change) were committed in 504bcb8; the inconsistent 15 count was reverted to 14 in a27adba (canonical doc: Rule 0 preamble + Rules 1-14).
 - `old_agents_dev/` and `old_skills_dev/` are READ-ONLY (user directive). Never edit, move or delete them.
 
