@@ -20,7 +20,7 @@
 #   Scenario subagents may only WRITE to:
 #     1. $CLAUDE_PROJECT_DIR — the project root (runner) or the subagent's
 #        git worktree (implementer, via isolation: worktree)
-#     2. System scratch — /tmp, /private/tmp, /var/folders/*, /private/var/folders/*
+#     2. System scratch — /tmp and the macOS per-user temp folder ($TMPDIR)
 #     3. Any extra roots listed in scenarios.config.json "writeGuardAllowlist"
 #   Reads are NOT restricted — subagents may read from anywhere.
 #
@@ -184,20 +184,17 @@ is_allowed_path() {
 	"$PROJECT_ROOT_ABS" | "$PROJECT_ROOT_ABS"/*) return 0 ;;
 	esac
 
-	# 2. Scratch areas (cross-platform: macOS /private/tmp + /var/folders/*, Linux /tmp)
-	#    BOTH spellings of each macOS path are listed on purpose. normalize_path runs
-	#    `realpath -m`, which resolves the symlinks: /tmp/* -> /private/tmp/* and
-	#    /var/folders/* -> /private/var/folders/* . Without the /private/var/folders/*
-	#    arm that pattern is DEAD on macOS and every write to $TMPDIR — mktemp -d,
-	#    python tempfile, the default scratch — is blocked, while the block message
-	#    still advertises it as allowed (measured 2026-08-29). The unresolved
-	#    spellings stay for the no-realpath fallback, which matches the raw path.
-	case "$abs" in
-	/tmp | /tmp/*) return 0 ;;
-	/private/tmp | /private/tmp/*) return 0 ;;
-	/var/folders/*) return 0 ;;
-	/private/var/folders/*) return 0 ;;
-	esac
+	# 2. Scratch areas (Linux /tmp; macOS /tmp and the per-user $TMPDIR folder).
+	#    On macOS both are symlinks into /private. normalize_path resolves them when
+	#    realpath exists and leaves them as written when it does not, so the path is
+	#    tested in both spellings. Keep the second test: without it every write to
+	#    $TMPDIR (mktemp -d, python tempfile) was blocked (measured 2026-08-29).
+	local spelling
+	for spelling in "$abs" "/private$abs"; do
+		case "$spelling" in
+		/tmp | /tmp/* | /private/tmp | /private/tmp/* | /private/var/folders/*) return 0 ;;
+		esac
+	done
 
 	# 3. Extra roots from scenarios.config.json "writeGuardAllowlist"
 	if [ -n "$EXTRA_ALLOW" ]; then
@@ -260,7 +257,7 @@ BLOCKED by scenarios write-guard
 
 Allowed write roots:
   - $PROJECT_ROOT_ABS (project root / worktree)
-  - /tmp, /private/tmp, /var/folders/*, /private/var/folders/* (system scratch)
+  - the system scratch directories: /tmp and the macOS per-user temp folder
   - extra roots from scenarios.config.json "writeGuardAllowlist"
 
 Scenario subagents may READ from anywhere, but may only WRITE inside their
