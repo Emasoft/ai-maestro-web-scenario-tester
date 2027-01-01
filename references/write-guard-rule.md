@@ -11,7 +11,7 @@ keeps the run-sentinel gitignored (done for you by `init-scenarios-folder.sh`).
 Every scenario subagent that does code modification can only WRITE inside:
 
 1. **Its own project root or git worktree** — `$CLAUDE_PROJECT_DIR`
-2. **System scratch** — `/tmp`, `/private/tmp`, `/var/folders/*`, `/private/var/folders/*` (for cloning/fixing auxiliary repos). Both spellings of each macOS root are listed on purpose: the guard matches after `realpath -m`, which resolves `/tmp` → `/private/tmp` and `/var/folders/*` → `/private/var/folders/*`, so a single unresolved spelling silently never matches.
+2. **System scratch** — `/tmp` and the macOS per-user temp folder (`$TMPDIR`), for cloning or fixing auxiliary repos. The guard matches the resolved path, so on macOS it is the `/private/...` form of both that matches.
 3. **Any extra roots** the project explicitly lists in `scenarios.config.json` → `writeGuardAllowlist`
 
 Reads may go anywhere. Writes are restricted to the roots above. No exceptions.
@@ -96,6 +96,14 @@ real command shape defeats this.
 **Fixed 2027-01-01:** the `cp`/`mv` and `rm`/`mkdir`/`sed -i` checks were skipped on a
 command longer than the pipe buffer (`echo | grep -q` under `pipefail`). They now read a
 here-string.
+
+**Fixed 2027-01-01 — every `..` escape passed on a stock Mac.** Paths were resolved with
+`realpath -m`, a GNU option. Without GNU coreutils the call failed and the guard compared
+the raw text, and `<project>/../..` starts with the project root. Versions up to 0.1.12 are
+affected, for `Write` targets as well as Bash. Paths are now resolved with `python3`, which
+the guard already needed, so every machine behaves the same; the tests also run with only
+the system tools on `PATH`. The hook timeout went from 10 to 60 seconds, because a guard
+that times out does not block.
 
 ### `--restricted` (Claude Code 2.1.248) — not a substitute for this guard
 

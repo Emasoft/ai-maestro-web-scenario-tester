@@ -33,7 +33,8 @@ ENABLE_LINTERS:
 # validators/tests, so linting them would "fix" the very defects the tests rely
 # on. Covers tests/fixtures, test/fixtures, spec/fixtures, __fixtures__ (JS),
 # testdata (Go), and a bare fixtures/ dir.
-FILTER_REGEX_EXCLUDE: '(tests_dev/|docs_dev/|scripts_dev/|samples_dev/|examples_dev/|builds_dev/|downloads_dev/|libs_dev/|llm_externalizer_output/|\.claude/|\.tldr/|tests?/fixtures/|spec/fixtures/|__fixtures__/|testdata/|fixtures/)'
+# reports/ holds dated records of past audits; they are not edited to please a linter.
+FILTER_REGEX_EXCLUDE: '(^reports/|/reports/|tests_dev/|docs_dev/|scripts_dev/|samples_dev/|examples_dev/|builds_dev/|downloads_dev/|libs_dev/|llm_externalizer_output/|\.claude/|\.tldr/|tests?/fixtures/|spec/fixtures/|__fixtures__/|testdata/|fixtures/)'
 
 # Python settings
 PYTHON_RUFF_ARGUMENTS: "--select=E,F,W,I --ignore=E501"

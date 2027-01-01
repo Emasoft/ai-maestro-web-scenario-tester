@@ -4,7 +4,7 @@ title: Per-scenario fixture preflight with preflight_skipped status in the auton
 column: backburner
 status: tasked
 created: 2026-10-22T23:38:42+0200
-updated: 2026-10-22T23:38:42+0200
+updated: 2027-01-01T21:53:13+0100
 current-owner: main-agent@ai-maestro-web-scenario-tester
 created-by: main-agent@ai-maestro-web-scenario-tester
 task-type: feature
@@ -32,6 +32,7 @@ Old `run-scenarios-batch/references/procedure-details.md:38` (read-only folder `
 ## Gap evidence
 
 grep for preflight / fixtures / preflight_skipped in `scripts/state-machine-tick.sh`, `scripts/generate-consolidated-proposals.sh`, Rule 13 of `references/SCENARIOS_TESTS_RULES.md`, skills and agents: 0 hits. The original implementation is not in the old folders, so porting would mean inventing behaviour.
+The batch group report (hunk 8) was removed as finished work on 2027-01-01. Read it with: git show acda463:reports/harvest-old/20261022_233300+0200-batch.md
 
 ## Scope
 

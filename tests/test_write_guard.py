@@ -6,7 +6,7 @@ hook contract itself — exit 0 allows the tool call, exit 2 blocks it.
 
 Forbidden targets are absolute paths that are never touched on disk (`/etc/...`,
 `/Users/victim/...`). The guard's allowlist check is pure string matching after
-`realpath -m`, which does not require the path to exist, so no test can damage
+path resolution, which does not require the path to exist, so no test can damage
 anything outside its own tmp_path.
 """
 import json
@@ -179,7 +179,7 @@ def test_tmp_is_allowed(tmp_path):
 
 
 def test_platform_tmpdir_is_allowed(tmp_path):
-    """REGRESSION: on macOS $TMPDIR is /var/folders/..., which realpath -m rewrites to
+    """REGRESSION: on macOS $TMPDIR is /var/folders/..., which resolves to
     /private/var/folders/... . The allowlist matched only the unresolved spelling, so
     every mktemp -d / tempfile write was blocked while the block message claimed
     /var/folders was allowed (measured 2026-08-29)."""
@@ -197,6 +197,18 @@ def test_platform_tmpdir_is_allowed(tmp_path):
 def test_dev_null_redirection_is_allowed(tmp_path):
     code, _ = run_guard(bash_payload("echo hi > /dev/null", tmp_path), tmp_path)
     assert code == ALLOW
+
+
+@pytest.mark.parametrize(
+    ("target", "expected"),
+    [("/dev/fd/2", ALLOW), ("/dev/fd/../../etc/amwst-never", BLOCK), ("/dev/fd/", BLOCK)],
+)
+def test_dev_fd_allows_only_a_descriptor_number(tmp_path, target, expected):
+    """`/dev/fd/../../etc/x` used to be allowed before the path was resolved."""
+    code, err = run_guard(
+        {"tool_name": "Write", "tool_input": {"file_path": target}}, tmp_path
+    )
+    assert code == expected, err
 
 
 # ── Bash: cd ─────────────────────────────────────────────────────────────────
@@ -234,6 +246,32 @@ def test_bash_relative_path_without_cwd_is_blocked(tmp_path):
     )
     assert code == BLOCK
     assert "unresolvable" in err
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"tool_name": "Bash", "tool_input": {"command": "cd ../.. && ls"}},
+        {"tool_name": "Bash", "tool_input": {"command": "git -C ../.. reset --hard"}},
+        {"tool_name": "Bash", "tool_input": {"command": "echo x > ../../f"}},
+        {"tool_name": "Write", "tool_input": {"file_path": "{project}/../../x"}},
+    ],
+    ids=["cd", "git-C", "redirect", "Write"],
+)
+def test_dotdot_escape_is_blocked_with_only_the_system_tools(outside_root, payload):
+    """REGRESSION: with a stock Mac's /bin/realpath (no -m) the path was compared as raw
+    text, and `<project>/../..` starts with the project root, so every `..` escape passed.
+    The project path is the resolved one: through a symlink the prefix would not match and
+    the escape would be blocked for the wrong reason."""
+    project = outside_root.resolve() / "outer" / "inner" / "proj"
+    project.mkdir(parents=True)
+    tool_input = {k: v.replace("{project}", str(project)) for k, v in payload["tool_input"].items()}
+    code, err = run_guard(
+        {**payload, "cwd": str(project), "tool_input": tool_input},
+        project,
+        env_extra={"PATH": "/usr/bin:/bin"},
+    )
+    assert code == BLOCK, err
 
 
 # ── Bash: redirection ────────────────────────────────────────────────────────
@@ -452,6 +490,38 @@ def test_path_outside_allowlist_root_still_blocked(tmp_path):
 
     code, _ = run_guard(
         {"tool_name": "Write", "tool_input": {"file_path": FORBIDDEN}}, project
+    )
+    assert code == BLOCK
+
+
+def write_allowlist(project, roots):
+    config = project / "tests" / "scenarios"
+    config.mkdir(parents=True)
+    (config / "scenarios.config.json").write_text(json.dumps({"writeGuardAllowlist": roots}))
+
+
+def test_allowlist_root_behind_a_symlink_is_honoured(outside_root):
+    """REGRESSION: the target was resolved but the configured root was not, so a root
+    behind a symlink (such as /var/tmp on macOS) blocked every write below it."""
+    project = outside_root / "proj"
+    (outside_root / "real").mkdir()
+    link = outside_root / "link"
+    link.symlink_to(outside_root / "real")
+    write_allowlist(project, [f"{link}/"])
+
+    for target, expected in ((link / "seed.json", ALLOW), (outside_root / "other.json", BLOCK)):
+        code, err = run_guard(
+            {"tool_name": "Write", "tool_input": {"file_path": str(target)}}, project
+        )
+        assert code == expected, err
+
+
+def test_relative_allowlist_root_is_ignored(outside_root):
+    """`.` must not open the folder the guard happens to run in."""
+    project = outside_root / "proj"
+    write_allowlist(project, ["."])
+    code, _ = run_guard(
+        {"tool_name": "Write", "tool_input": {"file_path": str(Path.cwd() / "x.txt")}}, project
     )
     assert code == BLOCK
 

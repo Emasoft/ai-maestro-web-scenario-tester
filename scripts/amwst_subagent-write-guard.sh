@@ -37,8 +37,7 @@
 #   2 — block the tool call (stderr becomes the reason shown to Claude)
 #
 # DEPENDENCIES
-#   python3 (cross-platform JSON parsing — no jq dependency)
-#   realpath (optional — falls back to raw path matching when absent)
+#   python3 (JSON parsing and path resolution — no jq, no GNU realpath)
 # ────────────────────────────────────────────────────────────────────
 
 set -euo pipefail
@@ -93,11 +92,26 @@ if [ -z "$PROJECT_ROOT" ]; then
 	exit 0
 fi
 
-if command -v realpath >/dev/null 2>&1; then
-	PROJECT_ROOT_ABS=$(realpath "$PROJECT_ROOT" 2>/dev/null || echo "$PROJECT_ROOT")
-else
-	PROJECT_ROOT_ABS=$(cd "$PROJECT_ROOT" 2>/dev/null && pwd -P || echo "$PROJECT_ROOT")
-fi
+# Print the canonical form of a path: `~` expanded, `.`/`..` and symlinks resolved. The
+# path need not exist. Always python3, never `realpath -m`: -m is a GNU option, so on a
+# stock Mac that call failed, the raw text was compared instead, and `<project>/../..`
+# passed as "inside the project" (found by CI on 2027-01-01). A failure prints nothing
+# and the callers block, because an unresolved path cannot be judged.
+normalize_path() {
+	local path="$1"
+	# shellcheck disable=SC2088
+	if [ "${path:0:2}" = '~/' ]; then
+		path="${HOME}/${path:2}"
+	elif [ "$path" = '~' ]; then
+		path="$HOME"
+	fi
+	python3 -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "$path"
+}
+
+PROJECT_ROOT_ABS=$(normalize_path "$PROJECT_ROOT") || {
+	echo "BLOCKED by scenarios write-guard: cannot resolve the project root $PROJECT_ROOT" >&2
+	exit 2
+}
 
 # ── EXTRA ALLOWLIST from scenarios.config.json "writeGuardAllowlist" ──
 SCENARIOS_SUBDIR="${SCENARIOS_DIR_REL:-tests/scenarios}"
@@ -116,41 +130,30 @@ try:
             if isinstance(r, str) and r.strip():
                 if r.startswith("~/"):
                     r = os.path.expanduser(r)
-                print(r.rstrip("/"))
+                # Resolved like the target path, or a root behind a symlink never
+                # matches (macOS keeps its temp folders behind one). A relative entry is
+                # skipped: realpath would turn it into a folder below this process's cwd.
+                if os.path.isabs(r):
+                    print(os.path.realpath(r))
 except Exception:
     pass
 PYEOF
 	)
 fi
 
-normalize_path() {
-	local path="$1"
-	# shellcheck disable=SC2088
-	if [ "${path:0:2}" = '~/' ]; then
-		path="${HOME}/${path:2}"
-	elif [ "$path" = '~' ]; then
-		path="$HOME"
-	fi
-	if command -v realpath >/dev/null 2>&1; then
-		realpath -m "$path" 2>/dev/null || echo "$path"
-	else
-		echo "$path"
-	fi
-}
-
-# Resolve ONE extracted path token to an absolute path for allowlist checking.
-# Absolute / `~` paths pass through unchanged; a RELATIVE path is resolved against the
-# payload's cwd, which is what the shell itself would do. Prints nothing and returns 1
-# when a relative path cannot be resolved (no cwd in the payload) — callers treat that
-# as "cannot verify" and BLOCK, matching is_allowed_path's own empty-is-forbidden rule.
+# Make ONE extracted path token absolute for is_allowed_path, which resolves it. Absolute
+# and `~` paths pass through unchanged; a RELATIVE path is joined to the payload's cwd,
+# which is what the shell itself would do. Prints nothing and returns 1 when there is no cwd
+# in the payload — callers treat that as "cannot verify" and BLOCK. It does not resolve the
+# path itself: one python3 start per path is enough, and a slow guard runs into the hook
+# timeout, which lets the command through.
 resolve_against_cwd() {
-	local raw="$1"
 	# shellcheck disable=SC2088  # '~' here are literal case-patterns, not expansions
-	case "$raw" in
-	/* | '~/'* | '~') normalize_path "$raw" ;;
+	case "$1" in
+	/* | '~/'* | '~') printf '%s\n' "$1" ;;
 	*)
 		[ -z "$HOOK_CWD" ] && return 1
-		normalize_path "$HOOK_CWD/$raw"
+		printf '%s\n' "$HOOK_CWD/$1"
 		;;
 	esac
 }
@@ -173,28 +176,26 @@ is_allowed_path() {
 	# Safe POSIX device sinks — always allowed (discard / terminal, not real writes).
 	case "$candidate" in
 	/dev/null | /dev/stdout | /dev/stderr | /dev/tty) return 0 ;;
+	# Only a plain descriptor number: `/dev/fd/../../etc/x` is a real path, so anything
+	# else goes through the normal check below.
+	/dev/fd/ | /dev/fd/*[!0-9]*) ;;
 	/dev/fd/*) return 0 ;;
 	esac
 
 	local abs
-	abs=$(normalize_path "$candidate")
+	abs=$(normalize_path "$candidate") || return 1
 
 	# 1. Project root (main tree or worktree)
 	case "$abs" in
 	"$PROJECT_ROOT_ABS" | "$PROJECT_ROOT_ABS"/*) return 0 ;;
 	esac
 
-	# 2. Scratch areas (Linux /tmp; macOS /tmp and the per-user $TMPDIR folder).
-	#    On macOS both are symlinks into /private. normalize_path resolves them when
-	#    realpath exists and leaves them as written when it does not, so the path is
-	#    tested in both spellings. Keep the second test: without it every write to
-	#    $TMPDIR (mktemp -d, python tempfile) was blocked (measured 2026-08-29).
-	local spelling
-	for spelling in "$abs" "/private$abs"; do
-		case "$spelling" in
-		/tmp | /tmp/* | /private/tmp | /private/tmp/* | /private/var/folders/*) return 0 ;;
-		esac
-	done
+	# 2. Scratch areas: Linux /tmp; macOS /tmp and the per-user $TMPDIR folder, which are
+	#    symlinks into /private. $abs is always resolved, so the /private forms are the
+	#    ones that match on macOS.
+	case "$abs" in
+	/tmp | /tmp/* | /private/tmp | /private/tmp/* | /private/var/folders/*) return 0 ;;
+	esac
 
 	# 3. Extra roots from scenarios.config.json "writeGuardAllowlist"
 	if [ -n "$EXTRA_ALLOW" ]; then
