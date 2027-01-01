@@ -25,7 +25,7 @@
 #   2. APP_DASHBOARD_URL    — the base URL of the running app
 #                             (from config key `dashboardUrl`).
 #   3. APP_SCREENSHOTS_ROOT — absolute root dir for screenshots
-#                             (the runner points this at reports/, per Rule 14).
+#                             (the runner points this at reports_dev/, per Rule 14).
 #
 # Naming note: pick env-var names unique to your app (e.g. ACME_BROWSER) and
 # keep them consistent between this file and the runner's invocation. The names
@@ -36,7 +36,7 @@ set -euo pipefail
 
 APP_BROWSER="${APP_BROWSER:-myapp-scenarios}"
 APP_DASHBOARD_URL="${APP_DASHBOARD_URL:-http://localhost:3000/}"
-APP_SCREENSHOTS_ROOT="${APP_SCREENSHOTS_ROOT:-${CLAUDE_PROJECT_DIR:-$(pwd)}/reports/scenarios-runner/screenshots}"
+APP_SCREENSHOTS_ROOT="${APP_SCREENSHOTS_ROOT:-${CLAUDE_PROJECT_DIR:-$(pwd)}/reports_dev/scenarios-runner/screenshots}"
 
 # Standard dev-browser flags from Rule 8 — every helper MUST use these.
 #   --headless        : unattended; no window focus-stealing (drop only to debug)

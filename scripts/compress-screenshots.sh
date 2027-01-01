@@ -14,8 +14,7 @@
 #   bash compress-screenshots.sh <dir>            # compress all PNG under <dir>
 #   bash compress-screenshots.sh <dir> <quality>  # override quality (default 97)
 #
-# Default dir resolution (worktree-safe): $CLAUDE_PROJECT_DIR/<scenariosDir>/screenshots
-# where <scenariosDir> defaults to tests/scenarios.
+# Default dir (worktree-safe): <main checkout>/reports_dev/scenarios-runner/screenshots
 #
 # Why 97%: JPEG at 97% is visually indistinguishable from the PNG
 # source for UI screenshots while cutting file size by ~70%.
@@ -29,9 +28,10 @@
 
 set -eu
 
+# Rule 14: screenshots live in the MAIN checkout's reports_dev/, never in a worktree.
 PROJECT_DIR="${CLAUDE_PROJECT_DIR:-$(pwd)}"
-SCENARIOS_SUBDIR="${SCENARIOS_DIR_REL:-tests/scenarios}"
-DEFAULT_DIR="$PROJECT_DIR/$SCENARIOS_SUBDIR/screenshots"
+MAIN_ROOT="$(git -C "$PROJECT_DIR" worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p')"
+DEFAULT_DIR="${MAIN_ROOT:-$PROJECT_DIR}/reports_dev/scenarios-runner/screenshots"
 
 TARGET_DIR="${1:-$DEFAULT_DIR}"
 QUALITY="${2:-97}"

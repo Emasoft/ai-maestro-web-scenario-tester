@@ -9,13 +9,15 @@
 # What it does in ${CLAUDE_PROJECT_DIR}/<scenariosDir>/ (default tests/scenarios):
 #   1. Copy SCENARIOS_TESTS_RULES.md from ${CLAUDE_PLUGIN_ROOT}/references/.
 #   2. Seed NEXT_SCEN_NUMBER=1 (only if absent).
-#   3. Create state/, reports/scenarios-runner/, state-backups/, fixtures/git/, scripts/.
+#   3. Create state/, state-backups/, fixtures/git/, scripts/, and at the project
+#      root reports/scenarios-runner/ + reports_dev/scenarios-runner/screenshots/.
 #   4. Copy (default) or symlink (--link) the shared engine scripts from
 #      ${CLAUDE_PLUGIN_ROOT}/scripts/.
 #   5. Write a starter scenarios.config.json from the template (only if absent).
 #   6. Stub a project helpers script from the template (only if absent).
-#   7. Ensure the consumer .gitignore ignores the write-guard's run sentinel
-#      (.claude/scenario_is_running.json). The write-guard itself ships WITH the
+#   7. Ensure the consumer .gitignore ignores reports_dev/ (screenshots and raw
+#      output) and the write-guard's run sentinel (.claude/scenario_is_running.json).
+#      The write-guard itself ships WITH the
 #      plugin (hooks/hooks.json -> scripts/amwst_subagent-write-guard.sh) and is
 #      sentinel-gated, so there is NOTHING to install into the consumer here.
 #
@@ -95,6 +97,7 @@ for d in \
 	"$SCEN_DIR/scripts" \
 	"$SCEN_DIR/scripts/dev-browser-helpers" \
 	"$PROJECT_DIR/reports/scenarios-runner" \
+	"$PROJECT_DIR/reports_dev/scenarios-runner/screenshots" \
 	"$PROJECT_DIR/.claude"; do
 	if [ ! -d "$d" ]; then
 		mkdir -p "$d"
@@ -170,26 +173,33 @@ else
 	echo "[init-scenarios]   = dev-browser-helpers/project-helpers.sh kept"
 fi
 
-# ---- Step 7: gitignore the write-guard run sentinel (idempotent) ----
+# ---- Step 7: gitignore the run sentinel and the raw-output folder (idempotent) ----
 # The write-guard is shipped BY THE PLUGIN (hooks/hooks.json wires it as a
 # plugin-scoped PreToolUse hook -> scripts/amwst_subagent-write-guard.sh). It is
 # SENTINEL-GATED: inert unless ${CLAUDE_PROJECT_DIR}/.claude/scenario_is_running.json
 # exists, which the run owner (the amwst-run-scenario / amwst-run-scenarios-batch
 # skills) creates at run start and deletes at run end. Nothing to install into
 # the consumer — we only make sure that runtime sentinel is gitignored.
-echo "[init-scenarios] ensuring write-guard run sentinel is gitignored"
+# reports_dev/ holds every screenshot and raw log, which can show a typed
+# password, so it must be ignored BEFORE the first run writes into it (Rule 14).
+echo "[init-scenarios] ensuring the run sentinel and reports_dev/ are gitignored"
 GITIGNORE="$PROJECT_DIR/.gitignore"
-SENTINEL_IGNORE_LINE=".claude/scenario_is_running.json"
-if [ -f "$GITIGNORE" ] && grep -qxF "$SENTINEL_IGNORE_LINE" "$GITIGNORE" 2>/dev/null; then
-	echo "[init-scenarios]   = .gitignore already ignores $SENTINEL_IGNORE_LINE"
-else
+for entry in .claude/scenario_is_running.json reports_dev/; do
+	if [ -f "$GITIGNORE" ] && grep -qxF "$entry" "$GITIGNORE" 2>/dev/null; then
+		echo "[init-scenarios]   = .gitignore already ignores $entry"
+		continue
+	fi
 	# Append a trailing newline first if the file exists and lacks one, so the
 	# new entry never glues onto the last line.
 	if [ -f "$GITIGNORE" ] && [ -n "$(tail -c 1 "$GITIGNORE" 2>/dev/null)" ]; then
 		printf '\n' >>"$GITIGNORE"
 	fi
-	printf '%s\n' "$SENTINEL_IGNORE_LINE" >>"$GITIGNORE"
-	echo "[init-scenarios]   + .gitignore <- $SENTINEL_IGNORE_LINE"
+	printf '%s\n' "$entry" >>"$GITIGNORE"
+	echo "[init-scenarios]   + .gitignore <- $entry"
+done
+if git -C "$PROJECT_DIR" check-ignore -q reports/scenarios-runner/x.report.md 2>/dev/null; then
+	echo "[init-scenarios]   NOTE: git ignores reports/, but final reports are meant to be tracked (Rule 14)."
+	echo "[init-scenarios]         Remove that line from .gitignore if you want to commit them."
 fi
 
 # NOTE: scenario .scen.md files are PROJECT-SCOPED artifacts and MUST stay
