@@ -6,7 +6,7 @@ hook contract itself — exit 0 allows the tool call, exit 2 blocks it.
 
 Forbidden targets are absolute paths that are never touched on disk (`/etc/...`,
 `/Users/victim/...`). The guard's allowlist check is pure string matching after
-`realpath -m`, which does not require the path to exist, so no test can damage
+path resolution, which does not require the path to exist, so no test can damage
 anything outside its own tmp_path.
 """
 import json
@@ -179,7 +179,7 @@ def test_tmp_is_allowed(tmp_path):
 
 
 def test_platform_tmpdir_is_allowed(tmp_path):
-    """REGRESSION: on macOS $TMPDIR is /var/folders/..., which realpath -m rewrites to
+    """REGRESSION: on macOS $TMPDIR is /var/folders/..., which resolves to
     /private/var/folders/... . The allowlist matched only the unresolved spelling, so
     every mktemp -d / tempfile write was blocked while the block message claimed
     /var/folders was allowed (measured 2026-08-29)."""
@@ -234,6 +234,32 @@ def test_bash_relative_path_without_cwd_is_blocked(tmp_path):
     )
     assert code == BLOCK
     assert "unresolvable" in err
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"tool_name": "Bash", "tool_input": {"command": "cd ../.. && ls"}},
+        {"tool_name": "Bash", "tool_input": {"command": "git -C ../.. reset --hard"}},
+        {"tool_name": "Bash", "tool_input": {"command": "echo x > ../../f"}},
+        {"tool_name": "Write", "tool_input": {"file_path": "{project}/../../x"}},
+    ],
+    ids=["cd", "git-C", "redirect", "Write"],
+)
+def test_dotdot_escape_is_blocked_with_only_the_system_tools(outside_root, payload):
+    """REGRESSION: with a stock Mac's /bin/realpath (no -m) the path was compared as raw
+    text, and `<project>/../..` starts with the project root, so every `..` escape passed.
+    The project path is the resolved one: through a symlink the prefix would not match and
+    the escape would be blocked for the wrong reason."""
+    project = outside_root.resolve() / "outer" / "inner" / "proj"
+    project.mkdir(parents=True)
+    tool_input = {k: v.replace("{project}", str(project)) for k, v in payload["tool_input"].items()}
+    code, err = run_guard(
+        {**payload, "cwd": str(project), "tool_input": tool_input},
+        project,
+        env_extra={"PATH": "/usr/bin:/bin"},
+    )
+    assert code == BLOCK, err
 
 
 # ── Bash: redirection ────────────────────────────────────────────────────────
