@@ -23,6 +23,9 @@ Facts about this plugin that cost time to find and are not obvious from the code
   retry after another stage failed. `git-cliff --prepend` always inserts, so a retry once
   shipped a duplicate changelog section (fixed in `2099afa`). `-o CHANGELOG.md` has the
   opposite fault: it erased older sections (fixed in `5856fd7`).
+- **A check that did not run must fail.** The CI and release gates read any exit code of 5
+  or more as "only warnings", so a missing or killed validator passed (issue #12). The
+  validator uses 1 to 4 only, and a warning never changes its exit code.
 - **Check a release on the remote.** Each release needs two tags, `v<version>` and
   `web-scenario-tester--v<version>`. Claude Code resolves version ranges only through the
   second one. Check with `git ls-remote --tags origin`.
