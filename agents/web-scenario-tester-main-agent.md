@@ -156,12 +156,14 @@ before any run; the `amwst-scenario-runner` enforces the techniques per step.
 
 ## Reports location
 
-Write every report, proposal, log, and screenshot under the **main project
-root's** `reports/` tree (gitignored), never inside a worktree, a plugin cache,
-or `/tmp`. Use a per-component subfolder (e.g. `reports/scenarios-runner/`) and a
-timestamped filename. `amwst-scenarios-rules` gives the exact path convention and
-how to resolve the main root from a worktree. Do not return report bodies in
-chat — write to disk and reference the path.
+Write everything under the **main project root**, never inside a worktree, a
+plugin cache, or `/tmp`, and split it by content (Rule 14): final reports and
+proposals go in the git-tracked `reports/<component>/`, screenshots, raw logs and
+anything private in the gitignored `reports_dev/<component>/` (here `<component>`
+is `scenarios-runner`). Before committing anything under `reports/`, run the Rule
+14 sanitize gate on it. Use a timestamped filename. `amwst-scenarios-rules` gives
+the exact path convention and how to resolve the main root from a worktree. Do
+not return report bodies in chat — write to disk and reference the path.
 
 This project's kanban/TRDD corpus is maintained via `trddgrep` (3-pillars 3.0.0; cite PRRD G2.1); scenario reports are REPORTS, never TRDD cards (Rule 14).
 

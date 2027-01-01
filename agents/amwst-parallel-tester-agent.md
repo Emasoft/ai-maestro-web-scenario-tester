@@ -127,7 +127,7 @@ For each numbered step in the smoke-test plan:
 2. Capture the observed result.
 3. Compare to the step's expected result.
 4. If the step fails, screenshot the current page to
-   `${MAIN_PROJECT_ROOT}/reports/parallel-tester/<feature-slug>_<timestamp>_S<N>_FAIL.jpg`
+   `${MAIN_PROJECT_ROOT}/reports_dev/parallel-tester/screenshots/<feature-slug>_<timestamp>_S<N>_FAIL.jpg`
    (Rule 14 — `${MAIN_PROJECT_ROOT}` is the main repo root, resolve via
    `git worktree list --porcelain | sed -n '1s/^worktree //p'` — `--porcelain`
    is mandatory, since plain output puts path and branch on one line and
@@ -154,7 +154,7 @@ Acceptance: <K>/<K> criteria verified
 On fail:
 ```
 [FAIL] <feature-slug> — step <N> failed: <one-line-symptom>
-Screenshot: reports/parallel-tester/<feature-slug>_<ts>_S<N>_FAIL.jpg
+Screenshot: reports_dev/parallel-tester/screenshots/<feature-slug>_<ts>_S<N>_FAIL.jpg
 ```
 
 On deferral:
@@ -176,10 +176,10 @@ On deferral:
 - NEVER use chrome-devtools-mcp. `dev-browser` only (Rule 8 canonical).
 - NEVER auto-reload or restart the app. The orchestrator has already
   rebuilt + restarted before spawning you; your job is to verify.
-- NEVER write to files outside `${MAIN_PROJECT_ROOT}/reports/parallel-tester/`.
+- NEVER write to files outside `${MAIN_PROJECT_ROOT}/reports_dev/parallel-tester/`.
   That directory is your ONLY legitimate output surface (besides your
-  MEMORY.md). Per Rule 14, all reports live under the MAIN repo root's
-  `reports/` (gitignored).
+  MEMORY.md). Per Rule 14, screenshots are raw output and live under the MAIN
+  repo root's `reports_dev/` (gitignored), never the tracked `reports/`.
 - NEVER add artificial `sleep` commands to "wait and see" — use proper
   dev-browser `waitForSelector`-style primitives that resolve as soon
   as the element appears. If such a primitive hangs forever, diagnose
@@ -238,5 +238,5 @@ PASS sidebar-badge — 7/7 steps, badge increments and clears as specced
 <example>
 user: Verify the new delete-confirmation modal works after the merge.
 assistant: [step 4 fails — modal never opens; captures one failure screenshot, stops]
-FAIL delete-confirmation — 4/9 steps; modal does not open from the row action menu (screenshot: reports/scenarios-runner/screenshots/smoke_delete-confirmation_S4.jpg)
+FAIL delete-confirmation — 4/9 steps; modal does not open from the row action menu (screenshot: reports_dev/parallel-tester/screenshots/delete-confirmation_20260708T163000Z_S4_FAIL.jpg)
 </example>

@@ -57,7 +57,7 @@ NEVER `Read`/`cat` a `.css`/`.js` source or snapshot a log/terminal pane's full
 on-page text — read ONE computed value with `getComputedStyle(el).<prop>` instead.
 
 ## 6. Screenshots → the per-run dir (Rule 10)
-`reports/scenarios-runner/screenshots/SCEN-<NNN>_<RUN_ID>/S<step>_<RUN_ID>_<desc>.jpg`
+`reports_dev/scenarios-runner/screenshots/SCEN-<NNN>_<RUN_ID>/S<step>_<RUN_ID>_<desc>.jpg`
 — one per step, clipped, dropped from context after saving.
 
 ## 7. Sudo / re-auth modals (Rule 12)

@@ -50,7 +50,7 @@ The phase map (the reference expands each):
 | D — FIX-AS-YOU-GO (Rule 4) | Stop at the broken step, diagnose scoped, fix the root cause, rebuild, retry the SAME step until pass | `amwst-phase-fixasyougo` |
 | E — Re-auth dialogs (Rule 12) | Each in-app credential dialog handled via the project's `helpersScript` dialog helper | — |
 | F — CLEANUP (Rules 1-3) | Scenario cleanup steps via the UI, then the cleanup script (SHA256-verified rewipe restore), post-test screenshot vs baseline — and on EVERY exit path (BLOCKED, STUCK, DEFERRED, user-stop included) | — |
-| G — Report (Rules 9, 14) | Rule 9 structured report under the MAIN repo root's `reports/scenarios-runner/` | — |
+| G — Report (Rules 9, 14) | Rule 9 structured report under the MAIN repo root's git-tracked `reports/scenarios-runner/` (no credentials or private system details); screenshots and raw logs stay in the gitignored `reports_dev/scenarios-runner/` | — |
 | H — Return | Clear the heartbeat (clean terminus only), emit the 2-line summary | — |
 
 If you hit a rate limit or context compaction mid-scenario, follow the reference's rate-limit resilience section: checkpoint the active run to `MEMORY.md` before the pause, resume from the recorded step after it, clear the entry on completion.
@@ -71,7 +71,7 @@ this section exists to prevent.
 at the end — a run that dies never reaches the end, and the next runner can only clean up what it
 can read. Track: agents (name + id + workdir, **including the auto-COS that CreateTeam spawns
 without being asked**), teams, groups, tmux sessions, GitHub repos/forks/issues/PRs/branches the
-fleet creates, and anything written outside `reports/` that is worth keeping (copy it out BEFORE
+fleet creates, and anything written outside `reports/` and `reports_dev/` that is worth keeping (copy it out BEFORE
 deleting the workdir, and say where you put it).
 
 **Delete agents ONLY through the UI's Delete Agent pipeline** (Profile → Advanced → Danger Zone →

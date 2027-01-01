@@ -54,7 +54,7 @@ Use the Edit tool to apply the change in place. Preserve:
 - The `---` horizontal rules between phases
 - Indentation (2 spaces for YAML list items)
 
-If the edit renumbers steps, update every downstream reference: step numbers, any Verify field that references another step by ID, and any per-step screenshot filename (the screenshots use the timestamped Rule 10 naming `reports/scenarios-runner/screenshots/SCEN-<NNN>_<RUN_ID>/S<NNN>_<RUN_ID>_<short-desc>.jpg` — the `S<NNN>` segment is what tracks the step number).
+If the edit renumbers steps, update every downstream reference: step numbers, any Verify field that references another step by ID, and any per-step screenshot filename (the screenshots use the timestamped Rule 10 naming `reports_dev/scenarios-runner/screenshots/SCEN-<NNN>_<RUN_ID>/S<NNN>_<RUN_ID>_<short-desc>.jpg` — the `S<NNN>` segment is what tracks the step number).
 
 ## Step 5 — Re-validate rule compliance
 
@@ -82,7 +82,7 @@ Read-only uses (Verify fields only) are allowed: `curl -s .../api/... | jq`, `ca
 
 **Rule 12 SUDO-MODE** — if an edit touches a destructive operation (delete, change password, strict route), the Action must include the password re-entry sub-step.
 
-**Rule 14 REPORTS-TO-PROJECT-ROOT** — any report/screenshot path the edit introduces must resolve under `${CLAUDE_PROJECT_DIR}/reports/scenarios-runner/`, never inside the scenarios folder or a worktree-local path.
+**Rule 14 REPORTS-TO-PROJECT-ROOT** — any path the edit introduces must resolve under the project root: reports under `${CLAUDE_PROJECT_DIR}/reports/scenarios-runner/`, screenshots under `${CLAUDE_PROJECT_DIR}/reports_dev/scenarios-runner/screenshots/`, never inside the scenarios folder or a worktree-local path.
 
 Report every violation found. For each one, suggest a concrete UI-only alternative before asking the user to approve the rewrite.
 

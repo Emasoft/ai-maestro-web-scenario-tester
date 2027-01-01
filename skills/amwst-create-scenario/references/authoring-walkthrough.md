@@ -13,7 +13,7 @@
 
 ## Step 1 — Ensure the scenarios folder exists
 
-Check for `${CLAUDE_PROJECT_DIR}/tests/scenarios/` (or the path in `scenarios.config.json` `scenariosDir`). A project that has already been bootstrapped has this folder set up (`SCEN-*.scen.md`, `SCENARIOS_TESTS_RULES.md`, `NEXT_SCEN_NUMBER`, `state/`, `scripts/`, etc.), so this step is normally a no-op. If the folder or any required subdirectory is missing, run `init-scenarios-folder.sh ${CLAUDE_PROJECT_DIR}` to bootstrap it (it seeds the rules doc from the bundled copy, creates `NEXT_SCEN_NUMBER=1`, and the empty `state/` + `reports/scenarios-runner/` dirs).
+Check for `${CLAUDE_PROJECT_DIR}/tests/scenarios/` (or the path in `scenarios.config.json` `scenariosDir`). A project that has already been bootstrapped has this folder set up (`SCEN-*.scen.md`, `SCENARIOS_TESTS_RULES.md`, `NEXT_SCEN_NUMBER`, `state/`, `scripts/`, etc.), so this step is normally a no-op. If the folder or any required subdirectory is missing, run `init-scenarios-folder.sh ${CLAUDE_PROJECT_DIR}` to bootstrap it (it seeds the rules doc from the bundled copy, creates `NEXT_SCEN_NUMBER=1`, and the empty `state/`, `reports/scenarios-runner/` and gitignored `reports_dev/scenarios-runner/screenshots/` dirs).
 
 If a consumer copy of the rules doc is expected at `${CLAUDE_PROJECT_DIR}/tests/scenarios/SCENARIOS_TESTS_RULES.md` but is missing, fall back to the bundled canonical at `${CLAUDE_PLUGIN_ROOT}/references/SCENARIOS_TESTS_RULES.md`. Do NOT try to regenerate the rules text by hand; the canonical version ships with the plugin.
 
@@ -83,9 +83,9 @@ Every step you draft must comply with:
 - **Rule 2 0-IMPACT** — use test-prefixed names (`scen-test-*`, `scen-<name>-*`) for all created artifacts; never mutate existing user resources
 - **Rule 6 STICK-TO-UI** — every Action must be a UI interaction (click, fill, wait). No `rm`, `mv`, `kill`, `curl -X POST|PUT|DELETE|PATCH`, or `echo ... >` in Action fields. Read-only state verification via API or `cat` is allowed in Verify fields only.
 - **Rule 8 DEV-BROWSER** — every UI interaction is driven through the `dev-browser` CLI; snapshot the accessibility tree before interacting. No chrome-devtools MCP steps.
-- **Rule 10 PHOTOSTORY** — every step must have a timestamped screenshot saved under the project-root `reports/scenarios-runner/screenshots/`; the Verify field references the screenshot filename
+- **Rule 10 PHOTOSTORY** — every step must have a timestamped screenshot saved under the project-root `reports_dev/scenarios-runner/screenshots/`; the Verify field references the screenshot filename
 - **Rule 12 SUDO-MODE** — if the step hits a destructive operation (delete, change credential, etc.) and the project has a re-auth gate, the Action must include the credential re-entry sub-step
-- **Rule 14 REPORTS-TO-PROJECT-ROOT** — any report/screenshot path the scenario references resolves under the MAIN project-root `reports/`, never a worktree-local path
+- **Rule 14 REPORTS-TO-PROJECT-ROOT** — any path the scenario references resolves under the MAIN project root, reports in `reports/` and screenshots in `reports_dev/`, never a worktree-local path
 
 Scan every Action field you draft for forbidden tokens before saving. If you find any, rewrite the Action as a UI-only sequence.
 

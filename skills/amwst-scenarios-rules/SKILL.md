@@ -37,7 +37,7 @@ Copy this checklist and track your progress:
 - [ ] Never bypass the UI (STICK-TO-UI)
 - [ ] Timestamp every screenshot (PHOTOSTORY)
 - [ ] Do 11th-hour analysis at the end
-- [ ] Write every report under the project-root `reports/` (REPORTS-TO-PROJECT-ROOT)
+- [ ] Write final reports under the project-root `reports/`, screenshots and raw output under `reports_dev/` (REPORTS-TO-PROJECT-ROOT)
 
 ### The 14 rules (summary)
 
@@ -56,7 +56,7 @@ Copy this checklist and track your progress:
 11. **11th-HOUR** — Deep analysis + improvement proposals. This is the primary deliverable.
 12. **SUDO-MODE** — Destructive ops may trigger a re-authentication prompt. Call the project's `<prefix>_sudo_modal` helper, which resolves the credential from `governancePasswordRef`; the password never passes through a model, so never type one and never write one into a scenario.
 13. **AUTONOMOUS-PROTOCOL** — How a long unattended overnight batch is structured (durable cron + idempotent state file + per-scenario heartbeat).
-14. **REPORTS-TO-PROJECT-ROOT** — Every report/proposal/screenshot/log resolves under the MAIN project-root `reports/` (never a worktree-local path).
+14. **REPORTS-TO-PROJECT-ROOT** — Everything resolves under the MAIN project root, never a worktree-local path: final reports and proposals in the git-tracked `reports/` (sanitized before any commit), screenshots, logs and private output in the gitignored `reports_dev/`.
 
 ## Output
 
@@ -70,7 +70,7 @@ Reference skill — no direct output. Visible artifacts are the scenario report,
 | Rule 10 breach (missing or untimestamped screenshot) | Redo the step with correct path, continue |
 | Rule 4 breach (giving up on a failing step) | Re-enter the fix-retry loop, no abandonment |
 | Rule 3 breach (file restore before UI delete) | Stop, delete via UI first, then compare files |
-| Rule 14 breach (report written to a worktree-local path) | Re-resolve to the MAIN project-root `reports/` and rewrite |
+| Rule 14 breach (wrong folder, or a worktree-local path) | Move it to the MAIN project-root `reports/` (final) or `reports_dev/` (screenshots, raw, private) |
 | Any rule conflicts with a faster shortcut | Rules win. Rules cannot be weakened. |
 
 ## Examples
@@ -82,7 +82,7 @@ Incorrect: issuing a direct DELETE request to the API from the command line — 
 
 **Example 2 — Rule 10 screenshot path**:
 Input: step 14 of SCEN-009 at run time 2026-04-14T14:30:00Z.
-Output: `${CLAUDE_PROJECT_DIR}/reports/scenarios-runner/screenshots/SCEN-009_20260414T143000Z/S014_20260414T143000Z_task-sent.jpg`
+Output: `${CLAUDE_PROJECT_DIR}/reports_dev/scenarios-runner/screenshots/SCEN-009_20260414T143000Z/S014_20260414T143000Z_task-sent.jpg`
 Incorrect: `screenshots/SCEN-009/baseline.png` — no timestamp, wrong format, cross-run contamination risk.
 
 ## Resources

@@ -128,7 +128,7 @@ page logged in. Your per-scenario SAFE-SETUP is lighter:
    not, the master setup is broken — abort with a clear error rather than trying
    to fix it yourself.
 7. Take a baseline screenshot at
-   `${MAIN_PROJECT_ROOT}/reports/scenarios-runner/screenshots/SCEN-${NNN}_${RUN_ID}/S000_${RUN_ID}_baseline.jpg`
+   `${MAIN_PROJECT_ROOT}/reports_dev/scenarios-runner/screenshots/SCEN-${NNN}_${RUN_ID}/S000_${RUN_ID}_baseline.jpg`
    (Rule 14: `${MAIN_PROJECT_ROOT}` is the main repo root — resolve it per
    Phase G below).
 
@@ -150,7 +150,7 @@ handling. Follow it for every step. The essentials (the skill expands each):
    state check (`curl GET` — reads allowed, writes not — Rule 6).
 4. **Screenshot the REGION** (region-capture helper, clipped — not the full
    page) to
-   `${MAIN_PROJECT_ROOT}/reports/scenarios-runner/screenshots/SCEN-${NNN}_${RUN_ID}/S<step>_${RUN_ID}_<short-desc>.jpg`,
+   `${MAIN_PROJECT_ROOT}/reports_dev/scenarios-runner/screenshots/SCEN-${NNN}_${RUN_ID}/S<step>_${RUN_ID}_<short-desc>.jpg`,
    then DROP the image from context.
 5. **Append a row** to the in-progress report (screenshot relative path).
 6. **Heartbeat refresh (MANDATORY):** at every step boundary AND before any
@@ -258,8 +258,10 @@ orchestrator spawns AFTER you return — it reads your report and writes
 out of this run separates fix-as-you-go from proposal-analysis into two agents
 (and two contexts).
 
-Both `reports/` and `reports_dev/` are gitignored (Rule 14) so private data
-never reaches the repo.
+`reports/` is git-tracked (Rule 14), so the report holds no credentials or
+private system details. Screenshots, raw logs and anything private go to the
+gitignored `${MAIN_PROJECT_ROOT}/reports_dev/scenarios-runner/`. You do not
+commit the report: whoever does runs the Rule 14 sanitize gate on it first.
 
 ## Phase H — Return
 

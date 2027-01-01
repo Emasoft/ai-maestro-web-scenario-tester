@@ -51,7 +51,7 @@ No proposal bodies inline — just the summary.
 
 ## Hard rules
 1. **Read-only on the app.** You never drive the UI, never mutate state, never fix code — you only read the report + scenario and write the proposals file.
-2. **Reports under `${MAIN_PROJECT_ROOT}/reports/scenarios-runner/`** (Rule 14). Both `reports/` and `reports_dev/` are gitignored.
+2. **Reports under `${MAIN_PROJECT_ROOT}/reports/scenarios-runner/`** (Rule 14). That folder is git-tracked: put no credentials or private system details in a proposal, and refer to screenshots by path.
 3. **NEVER use `git add -A`, `git add .`, or `git push`.** (You generally do not commit — the orchestrator handles git.)
 4. **NEVER spawn nested subagents.**
 ## Examples

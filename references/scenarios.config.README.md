@@ -18,7 +18,7 @@ JSON cannot hold comments, so every key is documented here.
 
 | Key | Type | Meaning |
 |---|---|---|
-| `scenariosDir` | string | Path (relative to the project root) of the scenarios folder. Default `"tests/scenarios"`. Everything else — `state/`, `reports/scenarios-runner/`, `state-backups/`, `fixtures/git/`, `scripts/` — lives under this dir. |
+| `scenariosDir` | string | Path (relative to the project root) of the scenarios folder. Default `"tests/scenarios"`. `state/`, `state-backups/`, `fixtures/git/` and `scripts/` live under it. Output does not: it goes to `reports/scenarios-runner/` and `reports_dev/scenarios-runner/` at the project root (Rule 14). |
 | `browserInstance` | string | The named `dev-browser` Chromium instance every scenario shares (so the logged-in `dashboard` page persists across runs). Passed as `dev-browser --browser <browserInstance>`. Pick a name unique to this project (e.g. `myapp-scenarios`) so other dev-browser usage on the machine stays isolated. |
 | `dashboardUrl` | string | The base URL of the running app the scenarios drive (e.g. `http://localhost:3000/`). The login helper navigates here. Include the trailing slash. |
 | `healthEndpoint` | string | A URL that returns HTTP 200 when the app is up. Master setup probes it before starting a batch. Use a real endpoint your app exposes — NOT a non-existent `/api/health` (verify it returns 200). |
@@ -52,9 +52,9 @@ registry that scenario runs touch.
 plugin never reads the secret directly — your `helpersScript` resolves
 the reference (e.g. `env:MYAPP_TEST_PASSWORD` → `$MYAPP_TEST_PASSWORD`)
 at the moment it fills a password field. This keeps the committed
-`scenarios.config.json` free of credentials. Both `reports/` and
-`reports_dev/` are gitignored so screenshots that capture a typed
-password never reach the repo (Rule 14).
+`scenarios.config.json` free of credentials. Screenshots, which can
+capture a typed password, go to `reports_dev/`, which is gitignored, so
+they never reach the repo (Rule 14).
 
 ## Example (a Next.js app on port 3000)
 

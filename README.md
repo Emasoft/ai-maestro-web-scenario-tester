@@ -90,8 +90,11 @@ matching skill (see [The skills](#the-skills)) and does the work:
 ```
 
 Scenario files live in the consuming project at `tests/scenarios/` (see
-[Per-project scenarios](#per-project-scenarios--scenariosconfigjson)); reports,
-proposals, and screenshots are written under `reports/scenarios-runner/`.
+[Per-project scenarios](#per-project-scenarios--scenariosconfigjson)). Reports and
+proposals are written under the git-tracked `reports/scenarios-runner/`; screenshots
+and raw output under the gitignored `reports_dev/scenarios-runner/`. To commit a
+report, sanitize it first with the
+[reports-sanitizer](https://github.com/Emasoft/reports-sanitizer-plugin) plugin.
 
 ## The skills
 
@@ -249,7 +252,7 @@ surfaced by the `amwst-scenarios-rules` skill):
 | 11 | 11th-HOUR | After the run, produce concrete P0-P3 improvement proposals — the real product. |
 | 12 | SUDO-MODE | The password never passes through a model — env-var ref → helper's stdin; a step that types a password is a bug. |
 | 13 | AUTONOMOUS-PROTOCOL | How an unattended overnight batch is structured (state machine + heartbeat). |
-| 14 | REPORTS-TO-PROJECT-ROOT | All reports / proposals / screenshots land under the main repo's `reports/`. |
+| 14 | REPORTS-TO-PROJECT-ROOT | Final reports and proposals go in the main repo's tracked `reports/` (sanitized before commit); screenshots, logs and private output in the gitignored `reports_dev/`. |
 
 ## Write-guard (sentinel-gated, shipped with the plugin)
 

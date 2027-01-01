@@ -92,7 +92,7 @@ Playwright surface the dev-browser build exposes.
   answer: VERDICT (yes / no / partial /
   undeterminable) plus one EVIDENCE line; undeterminable beats a guess.
 - Save clips under the per-run dir (see `amwst-scenarios-rules` Rule 10:
-  `reports/scenarios-runner/screenshots/SCEN-<NNN>_<RUN_ID>/`), then DROP the image
+  `reports_dev/scenarios-runner/screenshots/SCEN-<NNN>_<RUN_ID>/`), then DROP the image
   from your working context — do not re-read it unless a later step genuinely needs it.
 
 ## API notes

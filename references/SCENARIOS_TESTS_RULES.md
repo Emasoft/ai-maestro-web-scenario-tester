@@ -159,7 +159,7 @@ where it lives, and the exact UI action that removes it. At minimum, track:
 - **tmux sessions**
 - **GitHub repos, forks, issues, PRs, and branches** the fleet creates — these are PUBLIC and
   outlive the machine; a repo created by a test agent is a test artifact like any other
-- **files written outside `reports/`** — anything the agents wrote into a workdir you will delete
+- **files written outside `reports/` and `reports_dev/`** — anything the agents wrote into a workdir you will delete
   is gone with it, so copy out anything worth keeping BEFORE deleting (and say where you put it)
 - **config mutations** covered by `rewipe-list` (Rule 3)
 
@@ -767,17 +767,17 @@ RUN_ID=$(date -u +%Y%m%dT%H%M%SZ)
 Every screenshot for that run is then saved under a **timestamped per-run subdirectory** AND the file itself **also carries the same timestamp**, so both the dir and the file are unambiguous even if someone moves or copies them:
 
 ```
-reports/scenarios-runner/screenshots/SCEN-<NNN>_<RUN_ID>/S<NNN>_<RUN_ID>_<short-desc>.jpg
+reports_dev/scenarios-runner/screenshots/SCEN-<NNN>_<RUN_ID>/S<NNN>_<RUN_ID>_<short-desc>.jpg
 ```
 
 Examples (for a scenario run started at 2026-04-14T14:30:00Z):
 
 ```
-reports/scenarios-runner/screenshots/SCEN-009_20260414T143000Z/S014_20260414T143000Z_task-sent.jpg
-reports/scenarios-runner/screenshots/SCEN-009_20260414T143000Z/S033_20260414T143000Z_manager-removed.jpg
+reports_dev/scenarios-runner/screenshots/SCEN-009_20260414T143000Z/S014_20260414T143000Z_task-sent.jpg
+reports_dev/scenarios-runner/screenshots/SCEN-009_20260414T143000Z/S033_20260414T143000Z_manager-removed.jpg
 ```
 
-**Output directory note:** as of 2026-04-19, scenario outputs (reports + proposals + screenshots) live under project-root `reports/scenarios-runner/` which is **git-tracked**. The janitor plugin migrates content older than 48 hours to `reports_dev/scenarios-runner/` (gitignored) automatically. The prior path `tests/scenarios/screenshots/` is deprecated — do NOT save new screenshots there.
+**Output directory note:** screenshots are raw output, so they go to the gitignored `reports_dev/scenarios-runner/screenshots/` (Rule 14). Only the report and the proposals live in the git-tracked `reports/scenarios-runner/`. The older paths `reports/scenarios-runner/screenshots/` and `tests/scenarios/screenshots/` are retired: do NOT save new screenshots there.
 
 **Format: JPEG 97%** — not PNG. UI screenshots compress well as JPEG 97% with no visible quality loss, and saves ~50 MB per 22-scenario batch vs PNG. If your browser automation MCP only produces PNG, convert each file immediately after capture using `sips -s format jpeg -s formatOptions 97 <file>.png --out <file>.jpg && rm <file>.png`, or call `tests/scenarios/scripts/compress-screenshots.sh` at the end of your run to batch-convert. The canonical on-disk format is `.jpg`.
 
@@ -805,7 +805,7 @@ Screenshots are heavyweight (~50 MB per 22-scenario batch even at JPEG 97%). Onc
 **The exact rule:** at the END of every scenario run, the runner inspects the verdict. If the verdict is `PASS` AND every bug found during the run was fixed AND the fix was verified (the previously failing step now passes), the runner deletes its own per-run screenshot directory:
 
 ```bash
-rm -rf "${CLAUDE_PROJECT_DIR}/tests/scenarios/screenshots/SCEN-${NNN}_${RUN_ID}"
+rm -rf "${MAIN_PROJECT_ROOT}/reports_dev/scenarios-runner/screenshots/SCEN-${NNN}_${RUN_ID}"
 ```
 
 **Exceptions where screenshots MUST be kept** (do NOT delete in any of these cases):
@@ -1108,7 +1108,8 @@ case "$NEXT" in
       2. STATE-WIPE restore per Rule 3.
       3. Generate reports/scenarios-runner/CONSOLIDATED_PROPOSALS_<batch_id>.md
          from all scenario_proposed-improvements_*.md produced this batch.
-      4. Stage and commit the consolidated proposals file by explicit name.
+      4. Run the Rule 14 sanitize gate on the consolidated proposals file,
+         which stages it by explicit name, and commit it.
       5. Update state.json to phase="consolidated".
       6. Optionally CronDelete this cron (next fire would otherwise no-op).
     ;;
@@ -1171,7 +1172,7 @@ The cron fire then:
 - Updates state.json with the scenario's verdict and report paths
 - `git add` the explicit modified source files
 - `git commit -m "fix(scen-NNN): <summary>"` — one commit for bug fixes per scenario, on the current branch
-- `git add reports/scenarios-runner/SCEN-NNN_<ts>.report.md reports/scenarios-runner/scenario_proposed-improvements_<NNN>_<ts>.md`
+- Run the Rule 14 sanitize gate on `reports/scenarios-runner/SCEN-NNN_<ts>.report.md` and `reports/scenarios-runner/scenario_proposed-improvements_<NNN>_<ts>.md` (name both files in each of its three commands); it stages them only when they are clean
 - `git commit -m "docs(scen-NNN): add scenario report and proposals"` — separate commit for the reports
 - If verdict==PASS with all bugs verified fixed, delete the per-run screenshot dir per Rule 10 auto-purge
 - Exit the cron fire
@@ -1184,7 +1185,7 @@ No branch creation. No worktree. No `git push`. No PR draft. All of that is Phas
 2. Run the project's cleanup script (kill scen* tmux sessions, restore registry/teams)
 3. STATE-WIPE restore from backups
 4. Generate `reports/scenarios-runner/CONSOLIDATED_PROPOSALS_<batch_id>.md` with the format below
-5. Commit the consolidated file
+5. Run the Rule 14 sanitize gate on the consolidated file, then commit it
 6. Set `phase="consolidated"` in state.json — this is the terminal state, the cron will see it and stop firing
 7. Optionally delete the durable cron via CronDelete
 
@@ -1278,7 +1279,7 @@ worktrees should be minimal. Implementation is fast.
 ### SCEN-018 FAIL
 - **Reason:** <one-line>
 - **Report:** reports/scenarios-runner/SCEN-018_<ts>.report.md
-- **Screenshots:** reports/scenarios-runner/screenshots/SCEN-018_<RUN_ID>/ (kept because verdict != PASS)
+- **Screenshots:** reports_dev/scenarios-runner/screenshots/SCEN-018_<RUN_ID>/ (kept because verdict != PASS)
 - **Recommended action:** re-run manually after investigating, or delete the scenario if it's no longer relevant
 
 ## Rate-limit events during this batch
@@ -1440,12 +1441,6 @@ tests/scenarios/
   NEXT_SCEN_NUMBER                ← Next available scenario number (plain text)
   SCEN-001_<name>.scen.md         ← Scenario definition files
   SCEN-002_<name>.scen.md
-  reports/
-    SCEN-001_<timestamp>.report.md ← Execution reports
-  screenshots/
-    SCEN-001/                      ← Screenshots per scenario run
-      S001-<description>.png
-      S002-<description>.png
   state-backups/
     SCEN-001_<timestamp>/          ← Config file backups for STATE-WIPE
 ```
@@ -1497,16 +1492,25 @@ STEP 6: Post-test screenshot
 
 ---
 
-## Rule 14: REPORTS-TO-PROJECT-ROOT (added 2026-04-20, tightened 2026-04-21)
+## Rule 14: REPORTS-TO-PROJECT-ROOT (added 2026-04-20, split into two folders 2026-10-29)
 
-**Every report, every proposal, every screenshot, every log that any agent, plugin, MCP tool, skill, hook, or subagent produces MUST be written under `<main-project-root>/reports/` — and NOWHERE ELSE.** No carve-outs. No per-tool exceptions. No worktree-local paths. No `reports_dev/<tool>/` fallbacks. No `/tmp/` landing zones. Even when running inside a git worktree or a plugin cache, output resolves to the MAIN project root's `reports/` folder.
+**Everything an agent, plugin, MCP tool, skill, hook or subagent produces is written under the MAIN project root, in one of two folders, and NOWHERE ELSE.** Choose by content, at the moment you write the file:
+
+| Folder | Git | What goes there |
+|---|---|---|
+| `<main-project-root>/reports/<component>/` | tracked | Final, succinct reports: scenario reports, improvement proposals, batch summaries, `CONSOLIDATED_PROPOSALS`. |
+| `<main-project-root>/reports_dev/<component>/` | ignored | Every screenshot (in `screenshots/`), raw run logs, per-step output, drafts, and any report that must stay private (credentials, system or tool configuration, file-system details outside the project). |
+
+No carve-outs, no worktree-local paths, no `/tmp/` landing zones: even inside a git worktree or a plugin cache, output resolves to the MAIN project root.
 
 A scenario report is never converted into a TRDD/kanban card; if a finding needs a tracked task, the consumer project files it with `trddgrep new` (3-pillars governance, PRRD G2.1).
 
-### The one-and-only path convention
+### The path convention
 
 ```
-<$MAIN_ROOT>/reports/<component>/<ts±tz>-<slug>.<ext>
+<$MAIN_ROOT>/reports/<component>/<ts±tz>-<slug>.md
+<$MAIN_ROOT>/reports_dev/<component>/<ts±tz>-<slug>.<ext>
+<$MAIN_ROOT>/reports_dev/<component>/screenshots/...
 ```
 
 Where:
@@ -1518,24 +1522,34 @@ Where:
 - `<ext>` = `md` for markdown reports, `jpg`/`png` for screenshots, `log` for raw output, `json` for structured data, `html` for rendered output.
 
 Examples of compliant paths:
-- `reports/scenarios-runner/20260421T052926Z-SCEN-012.report.md`
-- `reports/scenarios-runner/20260421T052926Z-SCEN-012-proposals.md`
-- `reports/scenarios-runner/screenshots/SCEN-012_20260421T052926Z/S014_20260421T052926Z_verify.jpg`
-- `reports/parallel-tester/20260421T005826Z-jsonl-phase2_S7_FAIL.log`
+- `reports/scenarios-runner/SCEN-012_20260421T052926Z.report.md`
+- `reports/scenarios-runner/scenario_proposed-improvements_012_20260421T052926Z.md`
+- `reports_dev/scenarios-runner/screenshots/SCEN-012_20260421T052926Z/S014_20260421T052926Z_verify.jpg`
+- `reports_dev/scenarios-runner/20260421T052926Z-SCEN-012-server.log`
+- `reports_dev/parallel-tester/screenshots/jsonl-phase2_20260421T005826Z_S7_FAIL.jpg`
 - `reports/research/20260421T060542Z-jsonl-browser-comparison-vs-claude-devtools.md`
-- `reports/llm-externalizer/20260421T060000Z-code-review-agents-core.md`
 
 Examples of NON-compliant paths (all FORBIDDEN):
-- `reports_dev/llm_externalizer/report.md` (wrong top-level folder)
+- `reports/scenarios-runner/screenshots/...` (a screenshot in the tracked folder)
 - `<worktree>/reports/component/report.md` (worktree-local — destroyed on cleanup)
 - `/tmp/aim-report.log` (outside project)
 - `reports/component/report.md` (missing timestamp)
 - `reports/component/2026-04-21-report.md` (date-only, not ISO 8601 with time)
 - `reports/<tool>/reports/<ts>-report.md` (tool created its own nested folder)
 
-### Gitignore — both folders
+### Gitignore, and the sanitize gate before every commit
 
-Both `<$MAIN_ROOT>/reports/` and `<$MAIN_ROOT>/reports_dev/` are git-ignored to prevent private data (dashboard screenshots with real agent names, governance passwords, conversation transcripts, environment values, API keys in logs) from leaking through commits. This is enforced via `.gitignore` (committed) — if you ever see either folder tracked, fix the `.gitignore` and `git rm --cached -r` the offending paths.
+`<$MAIN_ROOT>/reports_dev/` MUST be ignored by the committed `.gitignore`: it holds screenshots with real agent names and passwords, transcripts, environment values and keys in logs. If it is ever tracked, add the line and untrack the files. `<$MAIN_ROOT>/reports/` is tracked: if an older `.gitignore` still ignores it, remove that line.
+
+Nothing under `reports/` is staged before it passes the sanitizer. Run this gate on the exact files, as one command, so a failure stops the `git add`:
+
+```bash
+sanitize-reports <files> && sanitize-reports --scan <files> && git add <files>
+```
+
+`sanitize-reports` redacts home paths, user and host names, emails, tokens, keys and credentials in place; `--scan` then exits non-zero if anything is left. It comes with the `reports-sanitizer` plugin (`/plugin marketplace add Emasoft/emasoft-plugins`, `/plugin install reports-sanitizer@emasoft-plugins`; it needs `bun`). If the command is not on PATH, use that plugin's `sanitize-reports` skill. If neither is available, leave the report on disk uncommitted and say so in the summary: never commit it unsanitized.
+
+The sanitizer is a backstop. It cannot recognise system state or quoted configuration, so choose the folder by content first.
 
 ### How to resolve the main project root
 
@@ -1552,29 +1566,20 @@ MAIN_PROJECT_ROOT="$(cd "$(dirname "$(git rev-parse --git-common-dir)")" && pwd)
 Every agent that writes a report then uses:
 
 ```bash
-REPORTS_DIR="${MAIN_PROJECT_ROOT}/reports"
-mkdir -p "${REPORTS_DIR}/<per-agent-subfolder>"
-# write report files to ${REPORTS_DIR}/<per-agent-subfolder>/...
+REPORTS_DIR="${MAIN_PROJECT_ROOT}/reports/<component>"      # final, tracked
+RAW_DIR="${MAIN_PROJECT_ROOT}/reports_dev/<component>"      # screenshots, logs, drafts, private
+mkdir -p "${REPORTS_DIR}" "${RAW_DIR}/screenshots"
 ```
 
-### LLM Externalizer and other MCP tools — no carve-outs
+### Other tools, plugins and MCP servers — no carve-outs
 
-The LLM Externalizer MCP server's internal default `output_dir` is `<project>/reports_dev/llm_externalizer/`. That path is **non-compliant** with Rule 14 and MUST be overridden on EVERY call.
-
-```json
-{"tool": "code_task",
- "output_dir": "<$MAIN_ROOT>/reports/llm-externalizer/",
- "instructions": "...",
- "input_files_paths": "..."}
-```
-
-The same override requirement applies to every MCP tool, plugin, or skill that has its own default report path. The server/tool's factory default is documentation of the untouched factory state; your `output_dir` override always wins and MUST resolve under `<$MAIN_ROOT>/reports/<component>/`. If a tool has no `output_dir` parameter, that tool is non-compliant and you file a bug instead of using it.
+A tool with its own default report path follows the same split: final reports under `<$MAIN_ROOT>/reports/<component>/`, intermediate or private output under `<$MAIN_ROOT>/reports_dev/<component>/`. When its default lands anywhere else, pass its output-directory option on EVERY call. If it has no such option, the tool is non-compliant: file a bug instead of using it.
 
 ### Why this rule exists
 
 1. **Worktree cleanup erases reports.** Agents in `isolation: worktree` have their worktree destroyed after they return (or on next orchestrator cycle). If the report lives inside the worktree, it's lost.
-2. **Private data must never be committed.** Reports often screenshot real governance passwords, agent names tied to user identity, conversation content. Gitignoring `reports/` + `reports_dev/` ensures this data never lands in a public branch.
-3. **One location to audit.** A single `reports/` folder at project root is the authoritative place to find every agent output. No hunting across worktrees, across plugin caches, across `/tmp` scratch directories.
+2. **Private data must never be committed.** Screenshots and raw logs hold real passwords, agent names tied to user identity and conversation content, and no tool can redact a picture. They go to the gitignored `reports_dev/`; what is tracked is succinct text that passed the sanitizer.
+3. **Two fixed places to audit.** `reports/` and `reports_dev/` at the project root hold every agent output. No hunting across worktrees, plugin caches or `/tmp` scratch directories.
 
 ### What counts as a "report"
 
@@ -1583,7 +1588,7 @@ The same override requirement applies to every MCP tool, plugin, or skill that h
 - Smoke-test FAIL screenshots.
 - Agent log captures, bug autopsies, audit outputs.
 - Batch-level aggregation reports.
-- Any file an agent produces for human review — if a human would want to read it later, it belongs in `reports/`.
+- Any file an agent produces for human review. If a human would want to read it later, it belongs in `reports/`, or in `reports_dev/` when it is raw or private.
 
 **Not covered by this rule:**
 - Ephemeral agent MEMORY (`/path/to/agent/.claude/agent-memory/<name>/MEMORY.md`) — that's agent-local state, not a report.
@@ -1596,7 +1601,7 @@ The same override requirement applies to every MCP tool, plugin, or skill that h
 This rule was added 2026-04-20. Implementation phases:
 
 1. **Project-scoped** — done in the commit that introduced this rule:
-   - `.gitignore` adds `reports/`.
+   - `.gitignore` ignores `reports_dev/` (until 2026-10-29 it ignored `reports/` too).
    - `tests/scenarios/SCENARIOS_TESTS_RULES.md` (this file) documents the rule.
    - `.claude/agents/parallel-worker-agent.md`, `.claude/agents/parallel-tester-agent.md`, `.claude/agents/scenario-runner.md`, `.claude/agents/scenario-improvement-implementer.md` all reference the rule and use `${MAIN_PROJECT_ROOT}/reports/…` paths.
    - `.claude/skills/run-scenarios-batch/**` references the rule.

@@ -43,13 +43,15 @@ rest of the batch unguarded.
 Sentinel path (gitignored): `${CLAUDE_PROJECT_DIR}/.claude/scenario_is_running.json`
 
 - **At run START (before forking any `amwst-scenario-runner`):**
-  1. Ensure the consumer `.gitignore` ignores the sentinel (idempotent — append
-     the line `.claude/scenario_is_running.json` only if it is not already
-     present; never `git add -A`):
+  1. Ensure the consumer `.gitignore` ignores the sentinel and `reports_dev/`,
+     where every screenshot of the run goes (idempotent — each line is appended
+     only if it is not already present; never `git add -A`):
      ```bash
      GI="${CLAUDE_PROJECT_DIR}/.gitignore"
-     grep -qxF '.claude/scenario_is_running.json' "$GI" 2>/dev/null \
-       || printf '%s\n' '.claude/scenario_is_running.json' >> "$GI"
+     [ -z "$(tail -c 1 "$GI" 2>/dev/null)" ] || echo >> "$GI"
+     for entry in .claude/scenario_is_running.json reports_dev/; do
+       grep -qxF "$entry" "$GI" 2>/dev/null || printf '%s\n' "$entry" >> "$GI"
+     done
      ```
   2. Write the sentinel:
      ```bash
@@ -97,7 +99,7 @@ Copy this checklist and track your progress:
 - [ ] Parse `$ARGUMENTS` into a list of scenario identifiers (numbers and/or names)
 - [ ] Resolve each identifier to its `.scen.md` file via glob; report any that don't resolve
 - [ ] Resolve the canonical rules-file path (consumer override else bundled)
-- [ ] **Activate the write-guard:** ensure `.gitignore` ignores the sentinel, then write `.claude/scenario_is_running.json`
+- [ ] **Activate the write-guard:** ensure `.gitignore` ignores the sentinel and `reports_dev/`, then write `.claude/scenario_is_running.json`
 - [ ] Fork `amwst-scenario-runner` once per scenario (parallel for multiple) via the Agent tool
 - [ ] Collect each runner's 2-line summary, capturing its `Report:` path
 - [ ] For each returned report, fork `amwst-scenario-proposer` (parallel for multiple) via the Agent tool, passing the scenario path + project dir + the runner's report path
@@ -110,7 +112,7 @@ Copy this checklist and track your progress:
 1. Parse `$ARGUMENTS` into a list of scenario identifiers (numbers like `16`, padded IDs like `SCEN-016`, or names like "maintainer").
 2. Resolve each identifier to its scenario file via glob. If an identifier does not resolve, report it and skip that one (do not abort the others).
 3. Resolve the rules-file path: prefer `${CLAUDE_PROJECT_DIR}/tests/scenarios/SCENARIOS_TESTS_RULES.md` if it exists, else `${CLAUDE_PLUGIN_ROOT}/references/SCENARIOS_TESTS_RULES.md`.
-4. **Activate the write-guard (run START):** ensure the sentinel is gitignored, then write `${CLAUDE_PROJECT_DIR}/.claude/scenario_is_running.json` (see "Write-guard sentinel" above). This ARMS the plugin's sentinel-gated write-guard for the whole run.
+4. **Activate the write-guard (run START):** ensure the sentinel and `reports_dev/` are gitignored, then write `${CLAUDE_PROJECT_DIR}/.claude/scenario_is_running.json` (see "Write-guard sentinel" above). This ARMS the plugin's sentinel-gated write-guard for the whole run.
 5. For EACH resolved scenario, spawn an `amwst-scenario-runner` agent via the Agent tool (see runner spawn template below). When there is more than one scenario, issue all the Agent calls in the SAME turn so they run in parallel.
 6. Collect the 2-line summary each runner returns, and parse out its `Report:` path.
 7. For EACH runner that returned a report, spawn an `amwst-scenario-proposer` agent via the Agent tool (see proposer spawn template below), passing the scenario file path, `${CLAUDE_PROJECT_DIR}`, and that runner's report path. When several reports came back, issue all the proposer Agent calls in the SAME turn so they run in parallel too.
@@ -189,7 +191,7 @@ Do NOT paste the report body, proposal body, step tables, or screenshots into th
 1. **Do NOT drive the UI yourself.** This skill only resolves files and forks the `amwst-scenario-runner` and `amwst-scenario-proposer` agents; all browser actions happen inside the runner fork via dev-browser (Rule 8 DEV-BROWSER — chrome-devtools MCP is deprecated and must NOT be used).
 2. **Runner FIRST, then proposer.** Per scenario, the `amwst-scenario-runner` writes ONLY the Rule 9 report; the separate `amwst-scenario-proposer` writes the Rule 11 11th-HOUR proposals AFTER the runner returns its report path. The runner does NOT write proposals.
 3. **One fork per scenario per phase; parallel for multiple.** Never serialize independent scenarios into one fork — spawn runners in parallel, then proposers in parallel.
-4. **Reports and proposals land under `${CLAUDE_PROJECT_DIR}/reports/scenarios-runner/`** (Rule 14), never inside the scenarios folder or a worktree-local path.
+4. **Reports and proposals land under the git-tracked `${CLAUDE_PROJECT_DIR}/reports/scenarios-runner/`**, screenshots and raw logs under the gitignored `reports_dev/scenarios-runner/` (Rule 14), never inside the scenarios folder or a worktree-local path. If the user asks you to commit a report, run the Rule 14 sanitize gate on it first.
 5. **Return only the 2-line summaries** (the runner's + the proposer's, per scenario). Never paste report bodies, proposal bodies, step tables, or screenshots inline.
 
 ## Resources

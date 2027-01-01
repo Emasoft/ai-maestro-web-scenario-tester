@@ -39,7 +39,8 @@ If no config file exists, skip preflight entirely. The per-scenario Phase 0 SAFE
 
 After preflight passes and BEFORE the main loop, arm the plugin's
 sentinel-gated write-guard for the whole batch: ensure the consumer `.gitignore`
-ignores `.claude/scenario_is_running.json` (idempotent append), then write that
+ignores `.claude/scenario_is_running.json` and `reports_dev/` (idempotent
+append), then write that
 sentinel (see the "Write-guard sentinel" section in the skill). It must exist
 for the entire main loop so every runner subagent is confined to the project
 root / scratch; it is deleted in Step 4 / master-cleanup. If preflight FAILS and

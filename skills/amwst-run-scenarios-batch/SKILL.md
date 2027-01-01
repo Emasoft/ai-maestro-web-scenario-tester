@@ -25,13 +25,15 @@ run-sentinel `${CLAUDE_PROJECT_DIR}/.claude/scenario_is_running.json` exists.
 master-setup (before the main loop) and disarm it once at master-cleanup (after
 the loop), so every runner subagent in between is guarded.
 
-- **master-setup (run START, before the main loop):** ensure the sentinel is
-  gitignored (idempotent `.gitignore` append of `.claude/scenario_is_running.json`),
-  then write it:
+- **master-setup (run START, before the main loop):** ensure the sentinel and
+  `reports_dev/`, where every screenshot goes, are gitignored (idempotent
+  `.gitignore` append), then write the sentinel:
   ```bash
   GI="${CLAUDE_PROJECT_DIR}/.gitignore"
-  grep -qxF '.claude/scenario_is_running.json' "$GI" 2>/dev/null \
-    || printf '%s\n' '.claude/scenario_is_running.json' >> "$GI"
+  [ -z "$(tail -c 1 "$GI" 2>/dev/null)" ] || echo >> "$GI"
+  for entry in .claude/scenario_is_running.json reports_dev/; do
+    grep -qxF "$entry" "$GI" 2>/dev/null || printf '%s\n' "$entry" >> "$GI"
+  done
   mkdir -p "${CLAUDE_PROJECT_DIR}/.claude"
   printf '{"scenario": "batch-%s", "startedAt": "%s", "owner": "amwst-run-scenarios-batch"}\n' \
     "$RANGE" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
@@ -74,7 +76,7 @@ Copy this checklist and track your progress:
 
 1. Parse `$ARGUMENTS` into scenario IDs list and `improve` flag.
 2. Run optional preflight: read config file, probe health endpoint.
-3. **master-setup — ARM the write-guard:** ensure the sentinel is gitignored, then write `${CLAUDE_PROJECT_DIR}/.claude/scenario_is_running.json` (see "Write-guard sentinel" above). This guards every runner subagent for the whole batch.
+3. **master-setup — ARM the write-guard:** ensure the sentinel and `reports_dev/` are gitignored, then write `${CLAUDE_PROJECT_DIR}/.claude/scenario_is_running.json` (see "Write-guard sentinel" above). This guards every runner subagent for the whole batch.
 4. For each scenario: check resume state, run setup script, spawn the `amwst-scenario-runner` subagent (it writes ONLY the Rule 9 report and returns its Report path), then spawn the `amwst-scenario-proposer` subagent (it reads that report + the scenario and writes the 11th-HOUR proposals file), run cleanup script, log result.
 5. Aggregate results into the batch report.
 6. If `--improve`: spawn the implementer subagent for P0 proposals.
