@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.14] — 2027-01-01
+
+### Bug Fixes
+
+- **agents:** Say what the preloaded skill catalog is for ([#12](https://github.com/Emasoft/ai-maestro-web-scenario-tester/issues/12)) (68ed9c1)
+
+### Documentation
+
+- State the supported systems, reduce the open pipeline items ([#12](https://github.com/Emasoft/ai-maestro-web-scenario-tester/issues/12)) (93620e6)
+
+### Miscellaneous Tasks
+
+- Fail the gates when the validator did not run ([#12](https://github.com/Emasoft/ai-maestro-web-scenario-tester/issues/12)) (1884bb5)
+- One ruff and bandit configuration, correct changelog links ([#12](https://github.com/Emasoft/ai-maestro-web-scenario-tester/issues/12)) (d5ef039)
+- Undo the .mega-linter.yml declaration, add spelling words ([#12](https://github.com/Emasoft/ai-maestro-web-scenario-tester/issues/12)) (260d09a)
 ## [0.1.13] — 2027-01-01
 
 ### Bug Fixes
