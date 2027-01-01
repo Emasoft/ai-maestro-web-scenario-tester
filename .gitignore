@@ -1,4 +1,5 @@
-/reports/
+# Raw and private agent output. /reports/ is NOT ignored: it holds final reports,
+# tracked after sanitize-reports has run on them (issue #6).
 /reports_dev/
 # Janitor per-session detector state + logs — regeneratable, never committed
 /.janitor/
