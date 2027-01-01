@@ -1,6 +1,6 @@
 # Fix-landing checklist — TRDD-8S5I66F0 / issue #5 (write-guard git -C relative escape)
 
-> CONDITIONAL on the user's disposition: if issue #5 is closed wontfix or the fix is abandoned, the Land/Probe/Close-out sections are dead text — do not execute them. Corpus-inert by design (non-TRDD, verified: trddgrep lint exit 0, no findings name this file).
+> RETIRED 2027-01-01: the fix landed in e92050c (delete-and-replace shape) and c6a7a5a, with tests. Issue #5 closes when those commits are pushed. Kept as history; do not execute.
 
 Assembled 2026-10-05 from nine review rounds; single list so the fixer meets one artifact, not three.
 Card: `design/tasks/TRDD-20261005_120331+0200-8S5I66F0-*.md` (frozen). Issue: Emasoft/ai-maestro-web-scenario-tester#5.
