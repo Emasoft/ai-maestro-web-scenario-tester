@@ -199,6 +199,18 @@ def test_dev_null_redirection_is_allowed(tmp_path):
     assert code == ALLOW
 
 
+@pytest.mark.parametrize(
+    ("target", "expected"),
+    [("/dev/fd/2", ALLOW), ("/dev/fd/../../etc/amwst-never", BLOCK), ("/dev/fd/", BLOCK)],
+)
+def test_dev_fd_allows_only_a_descriptor_number(tmp_path, target, expected):
+    """`/dev/fd/../../etc/x` used to be allowed before the path was resolved."""
+    code, err = run_guard(
+        {"tool_name": "Write", "tool_input": {"file_path": target}}, tmp_path
+    )
+    assert code == expected, err
+
+
 # ── Bash: cd ─────────────────────────────────────────────────────────────────
 
 
@@ -478,6 +490,38 @@ def test_path_outside_allowlist_root_still_blocked(tmp_path):
 
     code, _ = run_guard(
         {"tool_name": "Write", "tool_input": {"file_path": FORBIDDEN}}, project
+    )
+    assert code == BLOCK
+
+
+def write_allowlist(project, roots):
+    config = project / "tests" / "scenarios"
+    config.mkdir(parents=True)
+    (config / "scenarios.config.json").write_text(json.dumps({"writeGuardAllowlist": roots}))
+
+
+def test_allowlist_root_behind_a_symlink_is_honoured(outside_root):
+    """REGRESSION: the target was resolved but the configured root was not, so a root
+    behind a symlink (such as /var/tmp on macOS) blocked every write below it."""
+    project = outside_root / "proj"
+    (outside_root / "real").mkdir()
+    link = outside_root / "link"
+    link.symlink_to(outside_root / "real")
+    write_allowlist(project, [f"{link}/"])
+
+    for target, expected in ((link / "seed.json", ALLOW), (outside_root / "other.json", BLOCK)):
+        code, err = run_guard(
+            {"tool_name": "Write", "tool_input": {"file_path": str(target)}}, project
+        )
+        assert code == expected, err
+
+
+def test_relative_allowlist_root_is_ignored(outside_root):
+    """`.` must not open the folder the guard happens to run in."""
+    project = outside_root / "proj"
+    write_allowlist(project, ["."])
+    code, _ = run_guard(
+        {"tool_name": "Write", "tool_input": {"file_path": str(Path.cwd() / "x.txt")}}, project
     )
     assert code == BLOCK
 

@@ -130,7 +130,11 @@ try:
             if isinstance(r, str) and r.strip():
                 if r.startswith("~/"):
                     r = os.path.expanduser(r)
-                print(r.rstrip("/"))
+                # Resolved like the target path, or a root behind a symlink (/var/tmp
+                # on macOS) never matches. A relative entry is skipped: realpath would
+                # turn it into a folder below this process's cwd.
+                if os.path.isabs(r):
+                    print(os.path.realpath(r))
 except Exception:
     pass
 PYEOF
@@ -172,6 +176,9 @@ is_allowed_path() {
 	# Safe POSIX device sinks — always allowed (discard / terminal, not real writes).
 	case "$candidate" in
 	/dev/null | /dev/stdout | /dev/stderr | /dev/tty) return 0 ;;
+	# Only a plain descriptor number: `/dev/fd/../../etc/x` is a real path, so anything
+	# else goes through the normal check below.
+	/dev/fd/ | /dev/fd/*[!0-9]*) ;;
 	/dev/fd/*) return 0 ;;
 	esac
 
