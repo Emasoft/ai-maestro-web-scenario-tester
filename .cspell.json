@@ -3,6 +3,7 @@
   "language": "en",
   "useGitignore": true,
   "ignorePaths": [
+    "CHANGELOG.md",
     "**/*.json",
     "**/uv.lock",
     "**/package-lock.json",
@@ -201,6 +202,21 @@
     "xdist",
     "yamllint",
     "zizmor",
-    "zizmorcore"
+    "zizmorcore",
+    "analyse",
+    "greppable",
+    "greppably",
+    "haephestos",
+    "leantool",
+    "logfile",
+    "papaparse",
+    "photostory",
+    "pipestatus",
+    "pythonunbuffered",
+    "rewipe",
+    "sandboxed",
+    "specced",
+    "trddgrep",
+    "triaging"
   ]
 }

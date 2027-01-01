@@ -60,6 +60,9 @@ subagent. It is **not** force-installed; nothing breaks without it.
 
 ## Installation
 
+Runs on macOS and Linux. On Windows, use WSL: the write-guard and the helper scripts need
+`bash` and `python3`.
+
 ```bash
 # add the marketplace that hosts this plugin (and allows the dev-browser dep)
 claude plugin marketplace add <owner>/<your-marketplace>

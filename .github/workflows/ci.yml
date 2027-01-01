@@ -168,23 +168,32 @@ jobs:
         # flag every github.com/<owner>/ URL + the owner no-reply email as a
         # CRITICAL private-path leak, red-lighting --strict CI. In CI there is
         # no developer local-username to protect; the public owner is public.
+        env:
+          # Bounds the whole lint phase: on a cold runner the linters queue for one cache
+          # lock and can outlast the job timeout.
+          PLUGIN_REPO_LINT_PHASE_TIMEOUT: "600"
         run: |
           set +e
-          uvx --from git+https://github.com/Emasoft/claude-plugins-validation@v5.39.8 \
+          PYTHONUNBUFFERED=1 uvx --from git+https://github.com/Emasoft/claude-plugins-validation@v5.39.8 \
               --with pyyaml \
-              cpv-remote-validate plugin . --strict
-          exit_code=$?
+              cpv-remote-validate plugin . --strict \
+              2>&1 | tee "$RUNNER_TEMP/validation-report.txt"
+          # The validator's own status: $? would be that of tee.
+          exit_code=${PIPESTATUS[0]}
           set -e
-          if [ $exit_code -eq 0 ]; then
+          if [ "$exit_code" -eq 0 ]; then
             echo "Validation passed"
             exit 0
-          elif [ $exit_code -ge 5 ]; then
-            echo "Only WARNING-level findings (exit $exit_code) — advisory, not blocking"
-            exit 0
-          else
-            echo "::error::Validation failed (exit $exit_code: CRITICAL/MAJOR/MINOR/NIT)"
-            exit $exit_code
           fi
+          # A verdict is an exit code of 1 to 4 plus the SUMMARY line. Everything else means
+          # that the validator did not run (uvx missing, killed, failed download), and a
+          # check that did not run must not pass.
+          if [ "$exit_code" -le 4 ] && grep -q "SUMMARY: CRITICAL=" "$RUNNER_TEMP/validation-report.txt"; then
+            echo "::error::Validation failed (exit $exit_code: CRITICAL/MAJOR/MINOR/NIT found)"
+            exit "$exit_code"
+          fi
+          echo "::error::The validator FAILED TO RUN (exit $exit_code). This is not a verdict: see the log above."
+          exit 1
 
   test:
     # NOTE: this is the test MATRIX. Its display name is "Test matrix" so the
@@ -232,7 +241,7 @@ jobs:
 
       - name: Run tests (shard ${{ matrix.group }} of 2)
         run: |
-          if [ -d "tests" ] && ls tests/test_*.py 1>/dev/null 2>&1; then
+          if [ -d "tests" ] && [ -n "$(find tests -name 'test_*.py' -type f -print -quit)" ]; then
             set +e
             uv run pytest tests/ --splits 2 --group ${{ matrix.group }} -v
             code=$?

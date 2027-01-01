@@ -7,7 +7,7 @@ All notable changes to this project will be documented in this file.
 ### Bug Fixes
 
 - **write-guard:** Resolve paths with python3, not GNU realpath (2992d79)
-- **write-guard:** Resolve allowlist roots, check odd /dev/fd paths ([#10](https://github.com/Emasoft/web-scenario-tester/issues/10)) (0ddd2ae)
+- **write-guard:** Resolve allowlist roots, check odd /dev/fd paths ([#10](https://github.com/Emasoft/ai-maestro-web-scenario-tester/issues/10)) (0ddd2ae)
 
 ### Documentation
 
@@ -58,7 +58,7 @@ All notable changes to this project will be documented in this file.
 - **design:** TRDD-8S5I66F0 — fix landed in e92050c, move to human_review (4d8ab6a)
 - **design:** TRDD-8S5I66F0 — record c6a7a5a, clear blocker fields, retire the landing checklist (7d7b9de)
 - **rules:** Split output into reports/ and reports_dev/, sanitize before commit (TRDD-WY5X8LYD) (b645a71)
-- **design:** Add TRDD-WY5X8LYD ([#6](https://github.com/Emasoft/web-scenario-tester/issues/6)), record the withdrawn push approval on TRDD-PINOOY2C (ee78bf5)
+- **design:** Add TRDD-WY5X8LYD ([#6](https://github.com/Emasoft/ai-maestro-web-scenario-tester/issues/6)), record the withdrawn push approval on TRDD-PINOOY2C (ee78bf5)
 - **design:** TRDD-WY5X8LYD — record the migration fix (3701261)
 - **rules:** Stop mandating the literal credential — name the ref, never the value (825a209)
 - **rules:** The Rule 12 one-liner said 'Re-enter the credential' (88436d3)
@@ -113,7 +113,7 @@ All notable changes to this project will be documented in this file.
 
 ### Documentation
 
-- **rules:** Stop mandating the literal credential — name the ref, never the value ([#4](https://github.com/Emasoft/web-scenario-tester/issues/4)) (923e880)
+- **rules:** Stop mandating the literal credential — name the ref, never the value ([#4](https://github.com/Emasoft/ai-maestro-web-scenario-tester/issues/4)) (923e880)
 - **design:** Work spec for issues #2/#3 fixes + 3-pillars adoption (b336d28)
 - **agents:** Cite 3-pillars governance — reports are never TRDD cards (3857506)
 - **readme:** Rule 1 and Rule 12 rows match the amended rules (eb7e030)
