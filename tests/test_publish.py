@@ -79,6 +79,25 @@ def test_release_commit_names_the_plugin_and_keeps_its_subject(repo):
     assert publish._head_commit_message(repo) == "chore: bump version to 1.0.1"
 
 
+def test_retry_with_a_leftover_file_keeps_the_release_commit(repo):
+    """The first attempt committed and then failed to push. The tests leave their file behind
+    again, so the tree is dirty although there is nothing to commit."""
+    (repo / "README.md").write_text("changed\n")
+    publish._commit_release(repo, "chore: bump version to 1.0.1")
+    first = git(repo, "rev-parse", "HEAD")
+    (repo / "leftover.txt").write_text("private\n")
+
+    publish._commit_release(repo, "chore: bump version to 1.0.1")
+
+    assert git(repo, "rev-parse", "HEAD") == first
+
+
+def test_release_without_any_change_fails(repo):
+    """Nothing to commit and no release commit: something went wrong before, so stop."""
+    with pytest.raises(SystemExit):
+        publish._commit_release(repo, "chore: bump version to 1.0.1")
+
+
 # ── Release notes ────────────────────────────────────────────────────────────
 
 CHANGELOG = """# Changelog

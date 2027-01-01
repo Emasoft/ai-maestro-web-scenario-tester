@@ -1879,6 +1879,12 @@ def _commit_release(root: Path, subject: str) -> None:
     untracked = run(["git", "ls-files", "--others", "--exclude-standard"], cwd=root, capture=True).stdout.split("\n")
     for name in filter(None, untracked):
         cprint(f"  {YELLOW}Not in the release commit (untracked): {name}{NC}")
+    staged = run(["git", "diff", "--cached", "--name-only"], cwd=root, capture=True).stdout.strip()
+    if not staged and _head_commit_message(root) == subject:
+        # A retry after an interrupted publish: an untracked leftover makes the tree dirty,
+        # so the caller's own check does not see that the release commit is already there.
+        cprint(f"  {YELLOW}HEAD is already '{subject}' and nothing else changed: no new commit.{NC}")
+        return
     message = ["-m", subject]
     author = _plugin_name(root)
     if author:
