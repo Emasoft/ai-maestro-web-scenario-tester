@@ -60,6 +60,13 @@ def test_catalog_lists_every_other_skill():
     assert sorted(listed) == sorted(SKILL_NAMES - {CATALOG})
 
 
+def test_role_file_lists_every_skill():
+    text = (REPO_ROOT / "web-scenario-tester.agent.toml").read_text(encoding="utf-8")
+    bundled = re.search(r"^bundled = \[\n(.*?)^\]", text, re.MULTILINE | re.DOTALL)
+    assert bundled is not None
+    assert sorted(re.findall(r'"([a-z-]+)"', bundled.group(1))) == sorted(SKILL_NAMES)
+
+
 @pytest.mark.parametrize("path", SHELL_SCRIPTS, ids=lambda p: p.name)
 def test_shell_script_parses(path):
     proc = subprocess.run(["bash", "-n", str(path)], capture_output=True, text=True)

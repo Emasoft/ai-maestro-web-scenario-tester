@@ -1,13 +1,15 @@
-# Open pipeline recommendations
+# Differences from the canonical pipeline that stay
 
-From the comparison with the canonical CPV pipeline of 2026-09-29, reduced on 2027-01-01 to
-the items that are still open. Tracked in issue #14; items 4 to 7 and 13 were done in #12. The numbers are those of the original
-comparison, which is in the git history of this file.
+The comparison with the canonical CPV pipeline of 2026-09-29 listed 13 differences. All are
+closed: in #12, in #14, or by the decisions below. The full list is in the git history of
+this file.
 
-| # | Open item | Where | Canonical form |
-|---|---|---|---|
-| 8 | `git add -A` in the release commit can pick up untracked files | `publish.py`, `stage_commit_and_push` | `git add -u` plus the generated files by name |
-| 9 | The release commit has no `Agent:` trailer | `publish.py`, same place | `-m "Agent: <plugin-name>"` |
-| 10 | The release notes are the whole `CHANGELOG.md`, which will exceed GitHub's 125,000-character limit | `publish.py`, `stage_gh_release` | Notes for one release only |
-| 11 | No secret scan, Linux parity or CI preflight stage | `publish.py`, stage sequence | Adopt with the standard refresh, not by hand |
-| 12 | One release job instead of three | `release.yml` | Separate validate, test and release jobs |
+| Canonical part | Why it is not here |
+|---|---|
+| Linux parity stage in `publish.py` | It looks for deadlocks of process pools. The plugin has none, and CI runs the tests on Linux |
+| CI preflight stage in `publish.py` | It repeats the Lint job. `master` takes changes through a pull request, where that job is required |
+| Three jobs in `release.yml` | They save time only. The one job runs the same checks before it publishes, and stops at the first failure |
+| `PLUGIN_SKIP_GITHUB_INTEGRITY` in the workflows | It switches off the validator's own tamper check |
+
+Look at the first two again if the plugin starts to use process pools, or if changes reach
+`master` without a pull request.

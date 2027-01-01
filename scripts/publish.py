@@ -16,7 +16,7 @@ Modes:
 Pipeline stages (all fail-fast — any non-zero exit aborts):
    0. Bypass guard — reject CPV_SKIP_*, SKIP_*, NO_VERIFY env vars
    1. Check working tree is clean
-   2. Lint files (ruff)
+   2. Lint (ruff), type-check (mypy), security scan (bandit), secret scan (trufflehog)
    3. Validate plugin (uvx cpv-remote-validate plugin . --strict — fetches
       the canonical CPV validator from GitHub so this plugin never vendors
       a local copy and never drifts from upstream rules)
@@ -69,6 +69,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 # Load gh / git retry wrappers from the sibling module so every push +
@@ -139,6 +140,13 @@ NC     = "\033[0m" if _C else ""
 def cprint(msg: str) -> None:
     print(msg, flush=True)
 
+
+def _exe(name: str) -> str:
+    """The full path of a program on PATH, or the bare name when it is not installed, so
+    that the call fails in the usual way. Mega-Linter's bandit rejects a bare name (B607)."""
+    return shutil.which(name) or name
+
+
 def run(
     cmd: list[str], cwd: Path | None = None, *, check: bool = True, capture: bool = False,
     timeout: float = 300,
@@ -160,7 +168,7 @@ def run(
     return result
 
 def get_repo_root() -> Path:
-    r = subprocess.run(["git", "rev-parse", "--show-toplevel"],
+    r = subprocess.run([_exe("git"), "rev-parse", "--show-toplevel"],
                        capture_output=True, text=True, check=True)
     return Path(r.stdout.strip())
 
@@ -186,7 +194,7 @@ def _parse_owner_repo_from_remote(remote_url: str) -> tuple[str, str] | None:
 def _resolve_owner_repo(plugin_root: Path) -> tuple[str, str]:
     """Read remote.origin.url, parse (owner, repo). Exit 1 on failure."""
     result = subprocess.run(
-        ["git", "config", "--get", "remote.origin.url"],
+        [_exe("git"), "config", "--get", "remote.origin.url"],
         cwd=str(plugin_root), capture_output=True, text=True, timeout=10, check=False,
     )
     if result.returncode != 0 or not result.stdout.strip():
@@ -553,7 +561,7 @@ def install_hook(root: Path) -> int:
     dest.chmod(dest.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
     cprint(f"  {GREEN}Installed: git-hooks/pre-push -> .git/hooks/pre-push{NC}")
     # Also set core.hooksPath so git finds hooks in git-hooks/ directly
-    subprocess.run(["git", "config", "core.hooksPath", "git-hooks"],
+    subprocess.run([_exe("git"), "config", "core.hooksPath", "git-hooks"],
                    cwd=str(root), check=False)
     cprint(f"  {GREEN}Set git config core.hooksPath = git-hooks{NC}")
     return 0
@@ -563,7 +571,7 @@ def _get_origin_slug(root: Path) -> str | None:
     """Return OWNER/REPO parsed from the current repo's origin remote, or None."""
     try:
         r = subprocess.run(
-            ["git", "config", "--get", "remote.origin.url"],
+            [_exe("git"), "config", "--get", "remote.origin.url"],
             capture_output=True, text=True, cwd=str(root), check=False,
         )
     except (OSError, subprocess.SubprocessError):
@@ -608,7 +616,7 @@ def install_branch_rules(root: Path) -> int:
     try:
         r = subprocess.run(
             [
-                "uvx",
+                _exe("uvx"),
                 "--from",
                 "git+https://github.com/Emasoft/claude-plugins-validation@v5.39.8",
                 "--with",
@@ -648,7 +656,7 @@ def _get_process_ancestry(max_depth: int = 30) -> list[tuple[int, str]]:
         seen.add(pid)
         try:
             r = subprocess.run(
-                ["ps", "-p", str(pid), "-o", "ppid=,args="],
+                [_exe("ps"), "-p", str(pid), "-o", "ppid=,args="],
                 capture_output=True, text=True, timeout=5,
             )
         except (OSError, subprocess.SubprocessError):
@@ -705,6 +713,55 @@ def _called_by_publish_orchestrator(root: Path) -> bool:
 BANDIT_CMD = ["uvx", "--from", "bandit==1.9.4", "bandit", "-q", "-r", "-ll", "scripts/"]
 
 
+def _validator_failure(code: int) -> str:
+    """What a non-zero exit code of the validator means. Its verdicts are 1 to 4 only."""
+    severity = {1: "CRITICAL", 2: "MAJOR", 3: "MINOR", 4: "NIT"}.get(code)
+    if severity is None:
+        return f"the validator did not run (exit {code})"
+    return f"{severity} issues found, or the validator could not start (exit {code})"
+
+
+def _secret_scan(root: Path) -> bool:
+    """Scan the whole git history for credentials. True only if the scan ran and found none.
+
+    The pre-push hook scans feature branches only, so without this a release of `master`
+    would depend on every earlier push having been scanned. Prints where a credential is,
+    never its value: this output ends up in logs.
+    """
+    trufflehog = shutil.which("trufflehog")
+    if trufflehog is None:
+        cprint(f"  {RED}BLOCKED: trufflehog is not installed, so nothing was scanned.{NC}")
+        cprint(f"  {RED}Install it:  brew install trufflehog{NC}")
+        return False
+    try:
+        # The two extra result classes hold credentials that could not be checked or are
+        # expired. They are leaks as well. --fail exits with 183 when something is found.
+        scan = subprocess.run(
+            [trufflehog, "git", f"file://{root}", "--json", "--no-update", "--fail",
+             "--results=verified,unknown,unverified,filtered_unverified"],
+            capture_output=True, text=True, timeout=900)
+    except (OSError, subprocess.SubprocessError) as exc:
+        cprint(f"  {RED}BLOCKED: the secret scan did not finish ({type(exc).__name__}).{NC}")
+        return False
+    if scan.returncode == 0:
+        return True
+    places = set()
+    for line in scan.stdout.splitlines():
+        try:
+            finding = json.loads(line)
+            where = finding["SourceMetadata"]["Data"]["Git"]
+            places.add(f"{finding['DetectorName']} in {where['file']} (commit {where['commit'][:7]})")
+        except (ValueError, KeyError, TypeError):
+            continue
+    if places:
+        cprint(f"  {RED}BLOCKED: credentials found in the git history:{NC}")
+        for place in sorted(places):
+            cprint(f"    {RED}{place}{NC}")
+    else:
+        cprint(f"  {RED}BLOCKED: the secret scan failed (exit {scan.returncode}), so the result is unknown.{NC}")
+    return False
+
+
 def run_gate(root: Path) -> int:
     """Pre-push gate: blocks on any quality issue. Returns 0 if clean."""
     cprint(f"\n{BOLD}Pre-push gate checks{NC}\n")
@@ -739,7 +796,7 @@ def run_gate(root: Path) -> int:
         candidates: list[str] = []
         try:
             sym = subprocess.run(
-                ["git", "symbolic-ref", "refs/remotes/origin/HEAD"],
+                [_exe("git"), "symbolic-ref", "refs/remotes/origin/HEAD"],
                 capture_output=True, text=True, cwd=str(root), timeout=10,
             )
             if sym.returncode == 0 and sym.stdout.strip():
@@ -756,7 +813,7 @@ def run_gate(root: Path) -> int:
         for ref in candidates:
             try:
                 r = subprocess.run(
-                    ["git", "show", f"{ref}:.claude-plugin/plugin.json"],
+                    [_exe("git"), "show", f"{ref}:.claude-plugin/plugin.json"],
                     capture_output=True, text=True, cwd=str(root), timeout=10,
                 )
             except (OSError, subprocess.SubprocessError):
@@ -786,7 +843,7 @@ def run_gate(root: Path) -> int:
         cprint(f"  {RED}BLOCKED: scripts/ directory missing — cannot lint.{NC}")
         return 1
     lint_result = subprocess.run(
-        ["uv", "run", "ruff", "check", "scripts/"],
+        [_exe("uv"), "run", "ruff", "check", "scripts/"],
         cwd=str(root), timeout=120)
     if lint_result.returncode != 0:
         cprint(f"  {RED}BLOCKED: Lint issues found{NC}")
@@ -886,28 +943,26 @@ def run_gate(root: Path) -> int:
         cprint(f"  {RED}BLOCKED: uvx not found on PATH.{NC}")
         return 1
     ve = subprocess.run(
-        ["uvx", "--from",
+        [_exe("uvx"), "--from",
          "git+https://github.com/Emasoft/claude-plugins-validation@v5.39.8",
          "--with", "pyyaml",
          "cpv-remote-validate", "plugin", ".", "--strict"],
         cwd=str(root), timeout=_CPV_TIMEOUT_SEC).returncode
-    # Exit codes: 0=pass, 1=CRITICAL, 2=MAJOR, 3=MINOR, 4=NIT, 5+=WARNING
-    if ve != 0 and ve < 5:
-        labels = {1: "CRITICAL", 2: "MAJOR", 3: "MINOR", 4: "NIT"}
-        cprint(f"  {RED}BLOCKED: {labels.get(ve, f'exit {ve}')} issues found{NC}")
+    if ve != 0:
+        cprint(f"  {RED}BLOCKED: {_validator_failure(ve)}{NC}")
         return 1
     cprint(f"  {GREEN}Validation passed (0 blocking issues).{NC}")
 
     # Gate 4: Tests. MANDATORY — missing tests/ dir or zero tests is a BLOCK.
     cprint(f"\n{BLUE}[G4] Running tests...{NC}")
     test_dir = root / "tests"
-    if not (test_dir.is_dir() and any(test_dir.glob("test_*.py"))):
+    if not (test_dir.is_dir() and any(test_dir.rglob("test_*.py"))):
         cprint(f"  {RED}BLOCKED: tests/ directory missing or empty.{NC}")
         cprint(f"  {RED}Every CPV plugin MUST ship tests.{NC}")
         return 1
     try:
         te = subprocess.run(
-            ["uv", "run", "pytest", "tests/", "-x", "-q", "--tb=short"],
+            [_exe("uv"), "run", "pytest", "tests/", "-x", "-q", "--tb=short"],
             cwd=str(root), timeout=_DEFAULT_TEST_SUITE_TIMEOUT).returncode
     except subprocess.TimeoutExpired:
         cprint(f"  {RED}BLOCKED: Tests timed out after {_DEFAULT_TEST_SUITE_TIMEOUT:.0f}s.{NC}")
@@ -979,7 +1034,7 @@ def stage_check_clean(root: Path) -> None:
     cprint(f"  {GREEN}Clean.{NC}")
 
 def stage_lint(root: Path) -> None:
-    """Step 2: Lint + typecheck (ruff + mypy). MANDATORY — no skip.
+    """Step 2: Lint, type-check, security scan, secret scan. MANDATORY — no skip.
 
     Runs ruff for style/syntax and mypy for static types in the same stage.
     Both must succeed — the cornerstone rule forbids any push with lint or
@@ -997,7 +1052,10 @@ def stage_lint(root: Path) -> None:
     run(["uv", "run", "mypy", "scripts/", "--ignore-missing-imports"], cwd=root)
     cprint(f"  {BLUE}bandit scripts/ (medium severity and up){NC}")
     run(BANDIT_CMD, cwd=root)
-    cprint(f"  {GREEN}Lint + typecheck passed.{NC}")
+    cprint(f"  {BLUE}trufflehog (whole git history){NC}")
+    if not _secret_scan(root):
+        sys.exit(1)
+    cprint(f"  {GREEN}Lint, type-check and scans passed.{NC}")
 
 # Issue #31 (v2.98.0): browser-orphan cleanup signatures.
 #
@@ -1024,7 +1082,7 @@ def _snapshot_browser_pids() -> set:
     """Snapshot-then-grep — never live-grep — for browser-signature PIDs."""
     try:
         snap = subprocess.run(
-            ["ps", "-eo", "pid,command"],
+            [_exe("ps"), "-eo", "pid,command"],
             capture_output=True, text=True, check=False, timeout=10,
         )
     except (OSError, subprocess.SubprocessError):
@@ -1133,8 +1191,8 @@ def stage_validate(root: Path) -> None:
         cprint(f"  {RED}BLOCKED: uvx not found on PATH.{NC}")
         cprint(f"  {RED}Install via: brew install uv  or  pip install uv{NC}")
         sys.exit(1)
-    # Fetch CPV from GitHub and run validate_plugin remotely. --strict blocks
-    # on CRITICAL(1), MAJOR(2), MINOR(3), NIT(4); WARNING(5+) passes.
+    # Fetch CPV from GitHub and run validate_plugin remotely. run() stops on every
+    # exit code but 0. A WARNING never changes the exit code.
     run([
         "uvx", "--from",
         "git+https://github.com/Emasoft/claude-plugins-validation@v5.39.8",
@@ -1202,7 +1260,7 @@ def _gh_secret_exists(plugin_root: Path, secret_name: str) -> bool:
 
 def _current_repo_slug(plugin_root: Path) -> str | None:
     """Return owner/repo slug for current git origin, or None."""
-    r = subprocess.run(["git", "remote", "get-url", "origin"], cwd=str(plugin_root),
+    r = subprocess.run([_exe("git"), "remote", "get-url", "origin"], cwd=str(plugin_root),
                        capture_output=True, text=True, timeout=30)
     if r.returncode != 0:
         return None
@@ -1420,7 +1478,7 @@ def _read_remote_version(plugin_root: Path) -> str | None:
     for ref in ("origin/master", "origin/main", "origin/HEAD"):
         try:
             r = subprocess.run(
-                ["git", "show", f"{ref}:.claude-plugin/plugin.json"],
+                [_exe("git"), "show", f"{ref}:.claude-plugin/plugin.json"],
                 capture_output=True, text=True, cwd=str(plugin_root),
                 check=False, timeout=15,
             )
@@ -1454,7 +1512,7 @@ def _git_porcelain_clean(root: Path) -> bool:
     """True iff `git status --porcelain` is empty (working tree clean)."""
     try:
         r = subprocess.run(
-            ["git", "status", "--porcelain"],
+            [_exe("git"), "status", "--porcelain"],
             capture_output=True, text=True, cwd=str(root),
             check=False, timeout=10,
         )
@@ -1467,7 +1525,7 @@ def _head_commit_message(root: Path) -> str:
     """Return the subject line of HEAD, or '' on failure."""
     try:
         r = subprocess.run(
-            ["git", "log", "-1", "--pretty=%s"],
+            [_exe("git"), "log", "-1", "--pretty=%s"],
             capture_output=True, text=True, cwd=str(root),
             check=False, timeout=10,
         )
@@ -1480,7 +1538,7 @@ def _local_tag_exists(root: Path, tag: str) -> bool:
     """True iff `tag` already exists in the local git repo."""
     try:
         r = subprocess.run(
-            ["git", "rev-parse", "--verify", f"refs/tags/{tag}"],
+            [_exe("git"), "rev-parse", "--verify", f"refs/tags/{tag}"],
             capture_output=True, text=True, cwd=str(root),
             check=False, timeout=10,
         )
@@ -1513,7 +1571,7 @@ def _remote_tag_state(root: Path, tag: str) -> bool | None:
     """
     try:
         r = subprocess.run(
-            ["git", "ls-remote", "--tags", "origin", f"refs/tags/{tag}"],
+            [_exe("git"), "ls-remote", "--tags", "origin", f"refs/tags/{tag}"],
             capture_output=True, text=True, cwd=str(root),
             check=False, timeout=30,
         )
@@ -1806,6 +1864,35 @@ def stage_changelog(root: Path, new_ver: str, dry_run: bool) -> None:
     )
     cprint(f"  {GREEN}CHANGELOG.md updated with {tag}.{NC}")
 
+# The files the earlier stages write. All but the first release track them already.
+_RELEASE_FILES = (".claude-plugin/plugin.json", "CHANGELOG.md", "README.md", "pyproject.toml", "uv.lock")
+
+
+def _commit_release(root: Path, subject: str) -> None:
+    """Commit the changes to tracked files and the generated files, and nothing else.
+
+    Not `git add -A`: the tests and the validator run between the clean-tree check and this
+    commit, and a file that one of them leaves behind would go into a public release.
+    """
+    run(["git", "add", "-u"], cwd=root)
+    run(["git", "add", "--", *(name for name in _RELEASE_FILES if (root / name).is_file())], cwd=root)
+    untracked = run(["git", "ls-files", "--others", "--exclude-standard"], cwd=root, capture=True).stdout.split("\n")
+    for name in filter(None, untracked):
+        cprint(f"  {YELLOW}Not in the release commit (untracked): {name}{NC}")
+    staged = run(["git", "diff", "--cached", "--name-only"], cwd=root, capture=True).stdout.strip()
+    if not staged and _head_commit_message(root) == subject:
+        # A retry after an interrupted publish: an untracked leftover makes the tree dirty,
+        # so the caller's own check does not see that the release commit is already there.
+        cprint(f"  {YELLOW}HEAD is already '{subject}' and nothing else changed: no new commit.{NC}")
+        return
+    message = ["-m", subject]
+    author = _plugin_name(root)
+    if author:
+        # Every agent commits with the owner's account, so the message says which tool did.
+        message += ["-m", f"Agent: {author}"]
+    run(["git", "commit", *message], cwd=root)
+
+
 def stage_commit_and_push(root: Path, new_ver: str, dry_run: bool) -> None:
     """Step 10: Commit, tag, push. Idempotent on commit + tag.
 
@@ -1858,8 +1945,7 @@ def stage_commit_and_push(root: Path, new_ver: str, dry_run: bool) -> None:
         cprint(f"  {YELLOW}HEAD is already '{expected_subject}' and tree is clean — "
                f"skipping commit (interrupted-publish recovery).{NC}")
     else:
-        run(["git", "add", "-A"], cwd=root)
-        run(["git", "commit", "-m", expected_subject], cwd=root)
+        _commit_release(root, expected_subject)
 
     # Both tags route through _ensure_tag_at_head: "exists locally -> skip"
     # pushed a PREVIOUS attempt's tag after an interrupted publish, so the
@@ -1920,6 +2006,20 @@ def stage_commit_and_push(root: Path, new_ver: str, dry_run: bool) -> None:
                    f"nothing, or the network was unreachable).{NC}")
             cprint(f"  {YELLOW}  Check with: git ls-remote --tags origin '*{_verify_tag}'{NC}")
 
+def _release_notes(root: Path, version: str) -> str:
+    """The section of CHANGELOG.md for `version`, or "" when there is none."""
+    changelog = root / "CHANGELOG.md"
+    if not changelog.is_file():
+        return ""
+    section: list[str] = []
+    for line in changelog.read_text(encoding="utf-8").splitlines():
+        if section and line.startswith("## "):
+            break
+        if section or line.startswith(f"## [{version}]"):
+            section.append(line)
+    return "\n".join(section).strip()
+
+
 def stage_gh_release(root: Path, new_ver: str, dry_run: bool) -> None:
     """Step 11: Create GitHub release via gh CLI.
 
@@ -1937,19 +2037,22 @@ def stage_gh_release(root: Path, new_ver: str, dry_run: bool) -> None:
         return
     owner, repo = _resolve_owner_repo(root)
     _ensure_gh_auth(owner, repo)
-    changelog_file = root / "CHANGELOG.md"
-    # Use --notes-file when CHANGELOG exists (the git-cliff structured
-    # release notes are the right thing to ship). Fall back to
-    # --generate-notes only when no CHANGELOG is present. Passing both
-    # flags simultaneously produces undefined behavior across gh versions
-    # (some concatenate, some override) — never both.
-    args = ["gh", "release", "create", tag, "--title", tag]
-    if changelog_file.is_file():
-        args.extend(["--notes-file", str(changelog_file)])
-    else:
-        args.append("--generate-notes")
-    cprint(f"  {BLUE}$ {' '.join(args)}{NC}")
-    result = gh_with_retry(args, cwd=str(root), check=False, capture_output=True)
+    # Only the section of this release: GitHub refuses a release body of more than 125,000
+    # characters, and the whole CHANGELOG.md gets there in time. Fall back to
+    # --generate-notes when there is no section. Passing both flags simultaneously
+    # produces undefined behavior across gh versions (some concatenate, some
+    # override) — never both.
+    notes = _release_notes(root, new_ver)
+    with tempfile.TemporaryDirectory() as tmp:
+        args = ["gh", "release", "create", tag, "--title", tag]
+        if notes:
+            notes_file = Path(tmp) / "release-notes.md"
+            notes_file.write_text(notes + "\n", encoding="utf-8")
+            args.extend(["--notes-file", str(notes_file)])
+        else:
+            args.append("--generate-notes")
+        cprint(f"  {BLUE}$ {' '.join(args)}{NC}")
+        result = gh_with_retry(args, cwd=str(root), check=False, capture_output=True)
     if result.stdout and result.stdout.strip():
         cprint(result.stdout.strip())
     if result.stderr and result.stderr.strip():
