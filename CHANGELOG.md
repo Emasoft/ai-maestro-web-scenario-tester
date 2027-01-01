@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.13] — 2027-01-01
+
+### Bug Fixes
+
+- **write-guard:** Resolve paths with python3, not GNU realpath (2992d79)
+- **write-guard:** Resolve allowlist roots, check odd /dev/fd paths ([#10](https://github.com/Emasoft/web-scenario-tester/issues/10)) (0ddd2ae)
+
+### Documentation
+
+- **reports:** Add the final audit and comparison reports (124d865)
+- Keep only current documents, add the lessons learned (33e05a0)
+
+### Miscellaneous Tasks
+
+- Run the validator tamper check, drop the release build cache (d07c78b)
+- Fix the spelling and final-newline failures of PR #8 (acda463)
+- Clear the validator finding on the write-guard comment (28484c0)
 ## [0.1.12] — 2027-01-01
 
 ### Bug Fixes
