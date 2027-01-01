@@ -141,6 +141,7 @@ def cprint(msg: str) -> None:
 
 def run(
     cmd: list[str], cwd: Path | None = None, *, check: bool = True, capture: bool = False,
+    timeout: float = 300,
 ) -> subprocess.CompletedProcess[str]:
     """Run a command, stream output, fail-fast on error."""
     cprint(f"  {BLUE}$ {' '.join(cmd)}{NC}")
@@ -149,9 +150,9 @@ def run(
     # every other failure path uses. Catch it and exit 1.
     try:
         result = subprocess.run(cmd, cwd=str(cwd) if cwd else None, text=True,
-                                capture_output=capture, timeout=300)
+                                capture_output=capture, timeout=timeout)
     except subprocess.TimeoutExpired:
-        cprint(f"  {RED}Command timed out after 300s: {' '.join(cmd)}{NC}")
+        cprint(f"  {RED}Command timed out after {timeout:.0f}s: {' '.join(cmd)}{NC}")
         sys.exit(1)
     if check and result.returncode != 0:
         cprint(f"  {RED}Command failed (exit {result.returncode}){NC}")
@@ -889,7 +890,7 @@ def run_gate(root: Path) -> int:
          "git+https://github.com/Emasoft/claude-plugins-validation@v5.39.8",
          "--with", "pyyaml",
          "cpv-remote-validate", "plugin", ".", "--strict"],
-        cwd=str(root), timeout=600).returncode
+        cwd=str(root), timeout=_CPV_TIMEOUT_SEC).returncode
     # Exit codes: 0=pass, 1=CRITICAL, 2=MAJOR, 3=MINOR, 4=NIT, 5+=WARNING
     if ve != 0 and ve < 5:
         labels = {1: "CRITICAL", 2: "MAJOR", 3: "MINOR", 4: "NIT"}
@@ -907,9 +908,9 @@ def run_gate(root: Path) -> int:
     try:
         te = subprocess.run(
             ["uv", "run", "pytest", "tests/", "-x", "-q", "--tb=short"],
-            cwd=str(root), timeout=300).returncode
+            cwd=str(root), timeout=_DEFAULT_TEST_SUITE_TIMEOUT).returncode
     except subprocess.TimeoutExpired:
-        cprint(f"  {RED}BLOCKED: Tests timed out after 300s.{NC}")
+        cprint(f"  {RED}BLOCKED: Tests timed out after {_DEFAULT_TEST_SUITE_TIMEOUT:.0f}s.{NC}")
         return 1
     if te == 5:
         cprint(f"  {RED}BLOCKED: pytest collected 0 tests.{NC}")
@@ -1099,7 +1100,8 @@ def stage_tests(root: Path) -> None:
         sys.exit(1)
     baseline_browser_pids = _snapshot_browser_pids()
     try:
-        r = run(["uv", "run", "pytest", "tests/", "-x", "-q", "--tb=short"], cwd=root, check=False)
+        r = run(["uv", "run", "pytest", "tests/", "-x", "-q", "--tb=short"], cwd=root, check=False,
+                timeout=_DEFAULT_TEST_SUITE_TIMEOUT)
     finally:
         killed = _cleanup_browser_orphans(baseline_browser_pids)
         if killed:
@@ -1138,7 +1140,7 @@ def stage_validate(root: Path) -> None:
         "git+https://github.com/Emasoft/claude-plugins-validation@v5.39.8",
         "--with", "pyyaml",
         "cpv-remote-validate", "plugin", ".", "--strict",
-    ], cwd=root)
+    ], cwd=root, timeout=_CPV_TIMEOUT_SEC)
     cprint(f"  {GREEN}Validation passed (0 blocking issues).{NC}")
 
 
@@ -1492,7 +1494,9 @@ def _local_tag_exists(root: Path, tag: str) -> bool:
 # push's own clock, so the push is not a bare network transfer: budget the
 # gate's own work plus slack, and cap the attempt count (a 4-second bare
 # push's 60-attempt retry budget would re-run a dead gate 60 times; issue #224).
-_CPV_TIMEOUT_SEC = 600.0           # single budget for every uvx cpv-remote-validate call
+# Single budget for every uvx cpv-remote-validate call. v5.39.8 needs about 5 minutes on an
+# idle workstation and was killed by the old 300 s default of run(), so leave real headroom.
+_CPV_TIMEOUT_SEC = 1800.0
 _DEFAULT_TEST_SUITE_TIMEOUT = 1800.0
 _PUSH_TIMEOUT_SEC = _CPV_TIMEOUT_SEC + 2 * _DEFAULT_TEST_SUITE_TIMEOUT + 1800.0
 _PUSH_MAX_ATTEMPTS = 3
