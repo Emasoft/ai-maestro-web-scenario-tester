@@ -4,7 +4,7 @@ title: Harvest ideas from old_agents_dev and old_skills_dev into the plugin
 column: human_review
 status: tasked
 created: 2026-10-22T23:30:28+0200
-updated: 2026-10-22T23:51:36+0200
+updated: 2027-01-01T18:19:08+0100
 current-owner: main-agent@ai-maestro-web-scenario-tester
 created-by: main-agent@ai-maestro-web-scenario-tester
 task-type: refactor
@@ -25,6 +25,7 @@ approval-datetime: 2026-10-22T23:30:28+0200
 - NEXT ACTION: harvest A1-E done (polish commit landed after 2c21464); CPV validator run via `CLAUDE_PRIVATE_USERNAMES="$(whoami)" uv run --no-project --with pyyaml python <cpv>/scripts/remote_validation.py plugin <repo>` reported 0 CRITICAL, 1 MAJOR (pre-existing absolute temp-dir path in design/tasks/FIX-CHECKLIST-TRDD-8S5I66F0-issue5.md:16), no findings from this harvest. Known limitation: consumer override copies of the rules doc seeded before 1946de5 lack Rule 0.b and nothing detects the drift (possible follow-up: init-scenarios-folder.sh warns when the bundled copy is newer). User approved the push 2026-10-22; held until CI's pinned validator (claude-plugins-validation v2.151.0, --strict) passes on a fresh clone — origin/master passes, local master failed with 21 findings from the unpushed commits, being cleared. The T2ECJYZV tick script was located (see that card).
 - No blocker. The previously uncommitted working-tree edits (amwst- renames, a 14→15 rule-count change) were committed in 504bcb8; the inconsistent 15 count was reverted to 14 in a27adba (canonical doc: Rule 0 preamble + Rules 1-14).
 - `old_agents_dev/` and `old_skills_dev/` are READ-ONLY (user directive). Never edit, move or delete them.
+UPDATE 2027-01-01 (supersedes the push approval above): that approval was withdrawn by the owner on 2026-10-23 ("Don't push yet. I'll tell you what to work on." and, about the validator rerun, "Don't push."). Do not push on the strength of the 2026-10-22 line. The pinned validator passed on a fresh clone at 2d144c1.
 
 ## User directive (verbatim, 2026-10-22)
 
