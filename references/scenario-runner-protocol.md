@@ -127,7 +127,12 @@ page logged in. Your per-scenario SAFE-SETUP is lighter:
    `dashboard` page is on the `dashboardUrl` from `scenarios.config.json`. If
    not, the master setup is broken — abort with a clear error rather than trying
    to fix it yourself.
-7. Take a baseline screenshot at
+7. Before the first screenshot, make sure git ignores it:
+   `git -C "$MAIN_PROJECT_ROOT" check-ignore -q reports_dev/x`. If that fails,
+   append the line `reports_dev/` to the `.gitignore` there. If the project's
+   `helpersScript` still saves to `reports/scenarios-runner/screenshots`, pass it
+   `APP_SCREENSHOTS_ROOT` (or its equivalent) pointing at `reports_dev/` and note
+   it in the report. Then take a baseline screenshot at
    `${MAIN_PROJECT_ROOT}/reports_dev/scenarios-runner/screenshots/SCEN-${NNN}_${RUN_ID}/S000_${RUN_ID}_baseline.jpg`
    (Rule 14: `${MAIN_PROJECT_ROOT}` is the main repo root — resolve it per
    Phase G below).

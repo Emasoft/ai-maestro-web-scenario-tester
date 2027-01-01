@@ -69,7 +69,24 @@ def test_ignored_reports_folder_is_reported_not_edited(project):
     assert "ignores reports/" in proc.stdout
     assert "/reports/" in (project / ".gitignore").read_text().splitlines()
 
+    assert "/reports/" in (project / ".gitignore").read_text().splitlines()
+    assert "Remove that line" in proc.stdout
 
+
+@pytest.mark.parametrize("leftover", ["helper", "screenshots"])
+def test_old_screenshot_location_is_flagged_before_reports_is_unignored(project, leftover):
+    """An already set-up project keeps its helper and its old screenshots. Un-ignoring
+    reports/ then would expose them, so the script warns and withholds that advice."""
+    (project / ".gitignore").write_text("/reports/\n")
+    if leftover == "helper":
+        helper = project / "tests/scenarios/scripts/dev-browser-helpers/project-helpers.sh"
+        helper.parent.mkdir(parents=True)
+        helper.write_text("ROOT=$(pwd)/reports/scenarios-runner/screenshots\n")
+    else:
+        (project / "reports/scenarios-runner/screenshots").mkdir(parents=True)
+    proc = run_script("init-scenarios-folder.sh", project)
+    assert "WARN" in proc.stderr and "reports_dev/scenarios-runner/screenshots" in proc.stderr
+    assert "Remove that line" not in proc.stdout
 def test_compress_screenshots_defaults_to_the_reports_dev_folder(project):
     """With no argument it must look where the runner saves, in the main checkout."""
     proc = run_script("compress-screenshots.sh", project)

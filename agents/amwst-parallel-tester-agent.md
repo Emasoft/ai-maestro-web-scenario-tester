@@ -126,7 +126,11 @@ For each numbered step in the smoke-test plan:
    within the dev-browser script is fine for GETs; never POST/PATCH/DELETE).
 2. Capture the observed result.
 3. Compare to the step's expected result.
-4. If the step fails, screenshot the current page to
+4. If the step fails, check that git ignores the screenshot folder
+   (`git -C "$MAIN_PROJECT_ROOT" check-ignore -q reports_dev/x`). If it does not,
+   take no screenshot: return the [FAIL] summary with the second line
+   `Screenshot: none — add reports_dev/ to .gitignore`. Otherwise
+   screenshot the current page to
    `${MAIN_PROJECT_ROOT}/reports_dev/parallel-tester/screenshots/<feature-slug>_<timestamp>_S<N>_FAIL.jpg`
    (Rule 14 — `${MAIN_PROJECT_ROOT}` is the main repo root, resolve via
    `git worktree list --porcelain | sed -n '1s/^worktree //p'` — `--porcelain`

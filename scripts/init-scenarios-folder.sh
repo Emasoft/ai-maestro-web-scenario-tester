@@ -197,9 +197,25 @@ for entry in .claude/scenario_is_running.json reports_dev/; do
 	printf '%s\n' "$entry" >>"$GITIGNORE"
 	echo "[init-scenarios]   + .gitignore <- $entry"
 done
+# A project set up before the split keeps its helper (step 6) and its old screenshots.
+# Un-ignoring reports/ then would make them committable, so warn first.
+OLD_SHOTS="reports/scenarios-runner/screenshots"
+OLD_LEFT=0
+if grep -q "$OLD_SHOTS" "$HELPERS_DST" 2>/dev/null; then
+	OLD_LEFT=1
+	echo "[init-scenarios]   WARN: $HELPERS_DST still saves screenshots in $OLD_SHOTS; change it to reports_dev/scenarios-runner/screenshots" >&2
+fi
+if [ -d "$PROJECT_DIR/$OLD_SHOTS" ]; then
+	OLD_LEFT=1
+	echo "[init-scenarios]   WARN: old screenshots are in $OLD_SHOTS; move them to reports_dev/scenarios-runner/screenshots" >&2
+fi
 if git -C "$PROJECT_DIR" check-ignore -q reports/scenarios-runner/x.report.md 2>/dev/null; then
 	echo "[init-scenarios]   NOTE: git ignores reports/, but final reports are meant to be tracked (Rule 14)."
-	echo "[init-scenarios]         Remove that line from .gitignore if you want to commit them."
+	if [ "$OLD_LEFT" -eq 1 ]; then
+		echo "[init-scenarios]         Keep that line until the screenshot warnings above are fixed."
+	else
+		echo "[init-scenarios]         Remove that line from .gitignore if you want to commit them."
+	fi
 fi
 
 # NOTE: scenario .scen.md files are PROJECT-SCOPED artifacts and MUST stay

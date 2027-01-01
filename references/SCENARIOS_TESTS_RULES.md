@@ -1539,7 +1539,7 @@ Examples of NON-compliant paths (all FORBIDDEN):
 
 ### Gitignore, and the sanitize gate before every commit
 
-`<$MAIN_ROOT>/reports_dev/` MUST be ignored by the committed `.gitignore`: it holds screenshots with real agent names and passwords, transcripts, environment values and keys in logs. If it is ever tracked, add the line and untrack the files. `<$MAIN_ROOT>/reports/` is tracked: if an older `.gitignore` still ignores it, remove that line.
+`<$MAIN_ROOT>/reports_dev/` MUST be ignored by the committed `.gitignore`: it holds screenshots with real agent names and passwords, transcripts, environment values and keys in logs. If it is ever tracked, add the line and untrack the files. `<$MAIN_ROOT>/reports/` is tracked. If an older `.gitignore` still ignores it, first move any `reports/scenarios-runner/screenshots/` to `reports_dev/` and point the project's helper script there, and only then remove that line.
 
 Nothing under `reports/` is staged before it passes the sanitizer. Run this gate on the exact files, as one command, so a failure stops the `git add`:
 
