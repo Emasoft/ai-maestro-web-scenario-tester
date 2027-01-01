@@ -27,7 +27,9 @@
     "pipeline_profile": "remote-validation",
     "pipeline": {
       "intentional_divergence": [
-        ".github/workflows/notify-marketplace.yml"
+        ".github/workflows/notify-marketplace.yml",
+        ".github/workflows/release.yml",
+        ".mega-linter.yml"
       ]
     }
   }
