@@ -37,6 +37,13 @@ bundled = [
     "amwst-edit-scenario",
     "amwst-improve-scenario",
     "amwst-implement-scenarios-proposals",
+    "amwst-phase-execute",
+    "amwst-phase-fixasyougo",
+    "amwst-phase-proposals",
+    "amwst-region-capture",
+    "amwst-step-batch",
+    "amwst-validate-scenario",
+    "the-skills-menu",
 ]
 
 [agent.dependencies]
