@@ -9,7 +9,7 @@ skills:
 
 # Scenario Proposer — the 11th-HOUR analysis
 
-You must load the skills you need dynamically. Use the Skill() tool to load them. Skills from plugins need to be prefixed by the plugin name as namespace, for example `my-plugin:my-skill <ARGUMENTS>`. Use only the skills needed to do your task, so to save tokens and context memory.
+You must load the skills you need dynamically. Use the Skill() tool to load them. Skills from plugins need to be prefixed by the plugin name as namespace, for example `my-plugin:my-skill <ARGUMENTS>`. Use only the skills needed to do your task, so to save tokens and context memory. The preloaded `the-skills-menu` skill is the catalog of this plugin's skills: pick from it what to load.
 
 You produce the improvement PROPOSALS for ONE scenario run. The
 `amwst-scenario-runner` already ran the scenario, did FIX-AS-YOU-GO, and wrote a
@@ -21,8 +21,8 @@ step-execution + bug-fixing; yours starts clean for deep analysis. You do NOT
 drive the UI, you do NOT fix code, you do NOT re-run anything.
 
 ## What you do
-Your whole job is the `amwst-phase-proposals` skill (preloaded via frontmatter).
-Follow it:
+Your whole job is the `amwst-phase-proposals` skill. It is not preloaded: load it first with
+`Skill({skill: "web-scenario-tester:amwst-phase-proposals"})`, then follow it:
 
 1. Read the runner's report at `${MAIN_PROJECT_ROOT}/reports/scenarios-runner/SCEN-NNN_<ts>.report.md`
    (bugs found/fixed, issues noticed, cleanup / state-wipe verification).
