@@ -1,10 +1,10 @@
 ---
 trdd-id: WY5X8LYD
 title: Scenario screenshots and raw output to reports_dev, final reports tracked and sanitized
-column: human_review
-status: tasked
+column: complete
+status: archived
 created: 2027-01-01T18:10:41+0100
-updated: 2027-01-01T18:27:15+0100
+updated: 2027-01-01T19:23:46+0100
 current-owner: main-agent@ai-maestro-web-scenario-tester
 created-by: main-agent@ai-maestro-web-scenario-tester
 task-type: refactor
@@ -26,6 +26,7 @@ GitHub issue #6 (owner decision, 2026-10-29).
 
 - 2027-01-01T18:10:41+0100 — MANDATE issued by main-agent@ai-maestro-web-scenario-tester (min-approval-requirement: none). Pre-approved: issuer authority >= required approver. No approval request was sent.
 - 2027-01-01T18:18:33+0100 — column → human_review by main-agent@ai-maestro-web-scenario-tester. Implemented and tested; waits for the owner push decision.
+- 2027-01-01T19:23:46+0100 — COMPLETE by user. Work done and tested; owner approved publishing on 2027-01-01 (v0.1.12)..
 
 ## STATE — READ THIS FIRST ON RESUME (authoritative) — 2027-01-01
 
@@ -37,3 +38,10 @@ DONE in 675ac56 (scripts, tests), b645a71 (rules, agents, skills, README), 63234
 - The 27 files of this repo that were under reports/ are now under reports_dev/ with the same names (TRDD-PINOOY2C cites reports/harvest-old/, now reports_dev/harvest-old/).
 - NEXT ACTION: none in code. Push needs the owner; issue #6 is closed after the push.
 - e3a25ab: projects set up before the split are warned about an old helper path or old screenshots before reports/ is un-ignored; the runner and smoke tester check the ignore line themselves. The sanitize gate is a rule agents follow, not an enforced hook.
+- Owner approval, 2027-01-01: "ensure to synch this project with the github repo. if ahead commit and publish." Goes out with v0.1.12.
+
+## Acceptance checklist
+
+- [x] Screenshots and raw output go to the ignored reports_dev/ (675ac56, b645a71, tested)
+- [x] Reports pass the sanitize gate before a commit (Rule 14, exercised in a scratch repo)
+- [x] Projects set up earlier are warned before reports/ is un-ignored (e3a25ab, tested)

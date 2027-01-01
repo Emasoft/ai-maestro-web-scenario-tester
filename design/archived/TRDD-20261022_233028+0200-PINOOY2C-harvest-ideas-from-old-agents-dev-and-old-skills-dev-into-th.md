@@ -1,10 +1,10 @@
 ---
 trdd-id: PINOOY2C
 title: Harvest ideas from old_agents_dev and old_skills_dev into the plugin
-column: human_review
-status: tasked
+column: complete
+status: archived
 created: 2026-10-22T23:30:28+0200
-updated: 2027-01-01T18:19:08+0100
+updated: 2027-01-01T19:23:51+0100
 current-owner: main-agent@ai-maestro-web-scenario-tester
 created-by: main-agent@ai-maestro-web-scenario-tester
 task-type: refactor
@@ -26,6 +26,7 @@ approval-datetime: 2026-10-22T23:30:28+0200
 - No blocker. The previously uncommitted working-tree edits (amwst- renames, a 14→15 rule-count change) were committed in 504bcb8; the inconsistent 15 count was reverted to 14 in a27adba (canonical doc: Rule 0 preamble + Rules 1-14).
 - `old_agents_dev/` and `old_skills_dev/` are READ-ONLY (user directive). Never edit, move or delete them.
 UPDATE 2027-01-01 (supersedes the push approval above): that approval was withdrawn by the owner on 2026-10-23 ("Don't push yet. I'll tell you what to work on." and, about the validator rerun, "Don't push."). Do not push on the strength of the 2026-10-22 line. The pinned validator passed on a fresh clone at 2d144c1.
+- Owner approval, 2027-01-01: "ensure to synch this project with the github repo. if ahead commit and publish." Goes out with v0.1.12.
 
 ## User directive (verbatim, 2026-10-22)
 
@@ -83,9 +84,10 @@ Phase 2 synthesis 2026-10-22 from the six reports in `reports/harvest-old/`, rec
 - [x] C. `skills/amwst-phase-fixasyougo/SKILL.md` section 3: if the fixed artifact is re-read at runtime (skill, rule, prompt file), hot-swap it and retry without rebuild/restart; fix only what blocks the current step. Source: runner H2.
 - [x] D. DEFECT: `agents/amwst-parallel-tester-agent.md:54` and `agents/amwst-scenario-runner.md:28-29` say the write-guard is "installed by the consuming project"; README, main agent and `hooks/hooks.json` say it ships with the plugin. Fix wording; separate commit.
 - [x] E. `skills/amwst-region-capture/SKILL.md` vision bullet: optional compact answer form VERDICT (yes/no/partial/undeterminable) + one EVIDENCE line; say undeterminable rather than guess. Source: screenshot-interpreter.
-- [ ] F. DEFERRED to its own TRDD (code feature, not prose): per-scenario fixture preflight with `preflight_skipped` status + self-heal in `scripts/state-machine-tick.sh`, Rule 13 and `generate-consolidated-proposals.sh`. The old implementation is not in the old folders; design fresh with a test. Ask the user whether the old tick script exists.
+- ~~F~~ (moved out, tracked as TRDD-T2ECJYZV) DEFERRED to its own TRDD (code feature, not prose): per-scenario fixture preflight with `preflight_skipped` status + self-heal in `scripts/state-machine-tick.sh`, Rule 13 and `generate-consolidated-proposals.sh`. The old implementation is not in the old folders; design fresh with a test. Ask the user whether the old tick script exists.
 - Considered, not harvested: agent `effort:` frontmatter (per-install tuning); re-adding screenshot-interpreter as an agent (runner is already Opus); authoring "fixed-bug" labels are mostly renames (no write either way).
 
 ## Approval log
 
 - 2026-10-22T23:30:28+0200 — MANDATE issued by main-agent@ai-maestro-web-scenario-tester (min-approval-requirement: none). Pre-approved: issuer authority >= required approver. No approval request was sent.
+- 2027-01-01T19:23:51+0100 — COMPLETE by user. Work done and tested; owner approved publishing on 2027-01-01 (v0.1.12)..
