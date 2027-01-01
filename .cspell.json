@@ -217,6 +217,11 @@
     "sandboxed",
     "specced",
     "trddgrep",
-    "triaging"
+    "triaging",
+    "capsys",
+    "esac",
+    "gpgsign",
+    "unpinnable",
+    "unpushed"
   ]
 }
