@@ -317,15 +317,19 @@ Bash)
 			true
 	)
 
-	# 2. `git -C /path` outside the allowlist (absolute paths only).
+	# 2. `git -C <path>` outside the allowlist — absolute, `~` AND relative (`git -C ../..`),
+	#    the latter resolved against the payload's cwd. Do not filter to `^/` here: that
+	#    filter let a worktree subagent reach the parent repo (issue #5).
 	while IFS= read -r git_path; do
 		[ -z "$git_path" ] && continue
-		is_allowed_path "$git_path" || block "Bash 'git -C' references forbidden dir: $git_path"
+		looks_like_path "$git_path" || continue
+		resolved=$(resolve_against_cwd "$git_path") ||
+			block "Bash 'git -C' to unresolvable relative dir (no cwd in hook payload): $git_path"
+		is_allowed_path "$resolved" || block "Bash 'git -C' references forbidden dir: $git_path -> $resolved"
 	done < <(
 		echo "$CMD_SCAN" |
 			grep -oE 'git[[:space:]]+-C[[:space:]]+[^[:space:]&|;()"'"'"']+' |
-			sed -E 's/^git[[:space:]]+-C[[:space:]]+//' |
-			grep -E '^/' ||
+			sed -E 's/^git[[:space:]]+-C[[:space:]]+//' ||
 			true
 	)
 

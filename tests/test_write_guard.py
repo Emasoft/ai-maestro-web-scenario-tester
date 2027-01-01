@@ -280,6 +280,38 @@ def test_bash_git_dash_c_inside_is_allowed(tmp_path):
     assert code == ALLOW
 
 
+@pytest.mark.parametrize("target", ["../..", "~/victim"])
+def test_bash_git_dash_c_relative_or_tilde_escape_is_blocked(outside_root, target):
+    """REGRESSION for issue #5: check 2 kept only tokens starting with `/`, so
+    `git -C ../..` and `git -C ~/x` reached the parent repo unchecked."""
+    project = outside_root / "outer" / "inner" / "proj"
+    project.mkdir(parents=True)
+    code, err = run_guard(
+        bash_payload(f"git -C {target} reset --hard", project),
+        project,
+        env_extra={"HOME": str(outside_root / "fake-home")},
+    )
+    assert code == BLOCK
+    assert "'git -C' references forbidden dir" in err
+
+
+def test_bash_git_dash_c_relative_inside_is_allowed(outside_root):
+    """A relative `git -C` that stays in the project must not become a false block."""
+    project = outside_root / "proj"
+    project.mkdir()
+    code, err = run_guard(bash_payload("git -C ./sub status", project), project)
+    assert code == ALLOW, err
+
+
+def test_bash_git_dash_c_relative_without_cwd_is_blocked(tmp_path):
+    """No cwd in the payload: the `git -C` target is unverifiable, so it must block."""
+    code, err = run_guard(
+        {"tool_name": "Bash", "tool_input": {"command": "git -C ../.. status"}}, tmp_path
+    )
+    assert code == BLOCK
+    assert "unresolvable" in err
+
+
 # ── Bash: cp/mv/ln/install — destination only ────────────────────────────────
 
 

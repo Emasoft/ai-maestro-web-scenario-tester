@@ -71,6 +71,12 @@ Verified with an 11-case probe suite (payloads piped straight to the script):
 `cp a ../../dest`, `cd /etc`; **allowed** `cd scripts && ls`, `echo x > reports/x.txt`,
 `rm -rf .pytest_cache`, `git status`, `cd /tmp`, and an in-project `Write`.
 
+**Correction 2027-01-01 (issue #5):** the `git -C` check was missed by that fix and kept
+its absolute-only filter, so `git -C ../..` and `git -C ~/x` still passed. It now resolves
+paths like the others. Still not extracted, so still unchecked: quoted or variable targets
+(`git -C "$dir"`), and a `-C` that is not the first option (`git -c k=v -C ../..`). A bare
+word (`git -C somerepo`) is extracted but skipped by `looks_like_path`, as for `cd`.
+
 **Residual ceiling (deliberate):** resolution is per-token against the payload `cwd`, NOT
 a per-segment shell interpreter — `cd a && cd b` resolves both against `cwd`, not `b`
 against `cwd/a`. Chained relative `cd`s that stay inside the allowlist are unaffected;
