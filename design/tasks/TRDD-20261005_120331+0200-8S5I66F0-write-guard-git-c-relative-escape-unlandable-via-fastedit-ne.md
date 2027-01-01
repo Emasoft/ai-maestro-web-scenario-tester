@@ -1,10 +1,10 @@
 ---
 trdd-id: 8S5I66F0
 title: Write-guard git -C relative escape unlandable via fastedit - needs manual edit or mandate exemption
-column: blocked
+column: human_review
 status: tasked
 created: 2026-10-05T12:03:31+0200
-updated: 2026-10-05T12:27:10+0200
+updated: 2027-01-01T18:00:48+0100
 current-owner: main-agent@ai-maestro-web-scenario-tester
 created-by: main-agent@ai-maestro-web-scenario-tester
 task-type: bugfix
@@ -17,11 +17,12 @@ approval-judge: main-agent@ai-maestro-web-scenario-tester
 approval-datetime: 2026-10-05T12:03:31+0200
 unblock-when: [decision: user grants a hand-edit or a fastedit-mandate exemption for scripts/amwst_subagent-write-guard.sh, decision: fix lands per gh:Emasoft/ai-maestro-web-scenario-tester#5 and closes it with the fix commit reference]
 
-pre-block-column: todo
+pre-block-column: 
 blocker-probe: b=$(git rev-parse --show-toplevel)/scripts/amwst_subagent-write-guard.sh; grep -cF "grep -E '^/'" "$b"
 blocker-holds-if: exit-0
-blocked-by: gh:Emasoft/ai-maestro-web-scenario-tester#5
+blocked-by: []
 
+implementation-commits: [e92050c]
 ---
 
 # Write-guard git -C relative escape unlandable via fastedit - needs manual edit or mandate exemption
@@ -31,11 +32,13 @@ blocked-by: gh:Emasoft/ai-maestro-web-scenario-tester#5
 - 2026-10-05T12:03:31+0200 — MANDATE issued by main-agent@ai-maestro-web-scenario-tester (min-approval-requirement: none). Pre-approved: issuer authority >= required approver. No approval request was sent.
 - 2026-10-05T12:03:49+0200 — column → todo by main-agent@ai-maestro-web-scenario-tester (session-initiated; recorded as 'user' in error and corrected 2026-10-05 — no user approval took place). Security defect parked on tooling mandate - awaiting user decision
 - 2026-10-05T12:06:43+0200 — column → blocked by main-agent@ai-maestro-web-scenario-tester. Session-initiated: awaiting user hand-edit or mandate exemption; no agent can pull this
+- 2027-01-01T18:00:42+0100 — column → human_review by main-agent@ai-maestro-web-scenario-tester. User asked on 2027-01-01 to fix the next open issue; fix landed in e92050c. Waits for the user push decision. Cleared blocked-by (--clear-blocker override).
 
 ## STATE — why this is parked
 
 The defect: scripts/amwst_subagent-write-guard.sh check 2 (~L320) filters git -C paths through grep -E '^/' so relative paths (git -C ../..) and ~ paths are skipped — a live escape from a worktree to the parent repo. Fix verified by MEASURE (A1/A2) but UNLANDABLE with the mandated fastedit tooling: no symbol spans the Bash) case arm, and fastedit's anchored editor cannot delete the grep -E '^/' line (deletion-in-snippet is refused by design). Two refusals reported verbatim in session 2026-10-05. NEXT ACTION: user hand-edits (replacement block in session proposal) or grants a one-line tooling-mandate exemption for this file. The proposed fix reuses looks_like_path + resolve_against_cwd exactly like checks 1 and 3; review round (2 forks + measure) approved the approach with the note that the hole is narrowed, not closed (bare-word and quoted-var git -C still escape extraction — pre-existing, shared with the cd check).
 UPDATE 2026-10-05: a real GitHub issue now tracks this defect (blocked-by gh:...#5); the previously recorded gh:...#1 ref was fabricated (issue #1 is FLEET-STATUS) and is corrected. The blocker-probe is anchored to the git repo root and keys on exit-0 of grep -cF (any count >0 exits 0); it tracks the file at its current path — if the guard file is renamed or restructured, the probe must be re-targeted, not silenced. LIMITATION (review 2026-10-05): the exit-0 predicate CANNOT distinguish 'fix landed' (grep exit 1, count 0) from 'probe broken' (missing file, grep exit 2) — both read cleared — a cleared reading is ambiguous: check grep's EXIT CODE (1 = fix landed, 2 = probe broken), never the word 'cleared' alone. Failure mode (measured): outside a git repo the probe resolves b to /scripts/amwst_subagent-write-guard.sh — if that root path exists on a host, grep reads the WRONG file and could exit 0 (fail-into-holding, the safe direction, by accident). CARD FROZEN until the fix lands or the user decides — wording polish has hit diminishing returns (review round 6). The probe only clears under the DELETE-AND-REPLACE fix shape (removing the grep -E '^/' line from check 2). If the fix lands as the additive check-2b shape prescribed on gh:...#5, that line survives and the probe reads holding forever — re-target the needle (e.g. count occurrences of the 2b marker comment) or retire the probe at fix time. Unblock paths: (a) user hand-edit, (b) user grants a fastedit-mandate exemption, (c) the fix lands per gh:...#5 and closes that issue with the fix commit reference (the binding condition is the closeout, not the landing).
+UPDATE 2027-01-01 (supersedes everything above): FIXED in e92050c, delete-and-replace shape, applied with fastedit 0.8.0 (--lines), so the tooling blocker no longer exists. New tests failed before the fix and pass after; full suite 64 passed. NEXT ACTION: none in code; issue #5 closes by itself when the commit is pushed (Fixes #5), and the push waits for the user. Then move to complete. Still unchecked by the guard: quoted or variable git -C targets, -C after another git option, bare words.
 
 ## Replacement block (land this in place of check 2's `grep -E '^/'` filter; survives session loss)
 
