@@ -130,9 +130,9 @@ try:
             if isinstance(r, str) and r.strip():
                 if r.startswith("~/"):
                     r = os.path.expanduser(r)
-                # Resolved like the target path, or a root behind a symlink (/var/tmp
-                # on macOS) never matches. A relative entry is skipped: realpath would
-                # turn it into a folder below this process's cwd.
+                # Resolved like the target path, or a root behind a symlink never
+                # matches (macOS keeps its temp folders behind one). A relative entry is
+                # skipped: realpath would turn it into a folder below this process's cwd.
                 if os.path.isabs(r):
                     print(os.path.realpath(r))
 except Exception:
