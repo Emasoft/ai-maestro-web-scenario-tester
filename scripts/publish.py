@@ -609,7 +609,7 @@ def install_branch_rules(root: Path) -> int:
             [
                 "uvx",
                 "--from",
-                "git+https://github.com/Emasoft/claude-plugins-validation@v2.151.0",
+                "git+https://github.com/Emasoft/claude-plugins-validation@v5.39.8",
                 "--with",
                 "pyyaml",
                 "cpv-setup-branch-rules",
@@ -698,6 +698,12 @@ def _called_by_publish_orchestrator(root: Path) -> bool:
     return False
 
 
+# Security scan of the shipped Python, the same pinned tool in the gate and in the release
+# stage. Medium severity and up: the low findings are all "this script runs a subprocess",
+# which is what a release script does.
+BANDIT_CMD = ["uvx", "--from", "bandit==1.9.4", "bandit", "-q", "-r", "-ll", "scripts/"]
+
+
 def run_gate(root: Path) -> int:
     """Pre-push gate: blocks on any quality issue. Returns 0 if clean."""
     cprint(f"\n{BOLD}Pre-push gate checks{NC}\n")
@@ -783,6 +789,9 @@ def run_gate(root: Path) -> int:
         cwd=str(root), timeout=120)
     if lint_result.returncode != 0:
         cprint(f"  {RED}BLOCKED: Lint issues found{NC}")
+        return 1
+    if subprocess.run(BANDIT_CMD, cwd=str(root), timeout=300).returncode != 0:
+        cprint(f"  {RED}BLOCKED: bandit security findings{NC}")
         return 1
     cprint(f"  {GREEN}Lint passed.{NC}")
 
@@ -877,7 +886,7 @@ def run_gate(root: Path) -> int:
         return 1
     ve = subprocess.run(
         ["uvx", "--from",
-         "git+https://github.com/Emasoft/claude-plugins-validation@v2.151.0",
+         "git+https://github.com/Emasoft/claude-plugins-validation@v5.39.8",
          "--with", "pyyaml",
          "cpv-remote-validate", "plugin", ".", "--strict"],
         cwd=str(root), timeout=600).returncode
@@ -985,6 +994,8 @@ def stage_lint(root: Path) -> None:
     run(["uv", "run", "ruff", "check", "scripts/"], cwd=root)
     cprint(f"  {BLUE}mypy scripts/ --ignore-missing-imports{NC}")
     run(["uv", "run", "mypy", "scripts/", "--ignore-missing-imports"], cwd=root)
+    cprint(f"  {BLUE}bandit scripts/ (medium severity and up){NC}")
+    run(BANDIT_CMD, cwd=root)
     cprint(f"  {GREEN}Lint + typecheck passed.{NC}")
 
 # Issue #31 (v2.98.0): browser-orphan cleanup signatures.
@@ -1109,7 +1120,7 @@ def stage_validate(root: Path) -> None:
 
     Cornerstone rule: a plugin cannot be pushed unless validation passes
     with 0 issues (WARNING allowed). The validator is ALWAYS fetched from
-    GitHub (git+https://github.com/Emasoft/claude-plugins-validation@v2.151.0) via
+    GitHub (git+https://github.com/Emasoft/claude-plugins-validation@v5.39.8) via
     uvx so a local tampered copy cannot weaken the rules. No exceptions.
 
     Order: runs AFTER lint + tests so behavioral regressions fail fast
@@ -1124,7 +1135,7 @@ def stage_validate(root: Path) -> None:
     # on CRITICAL(1), MAJOR(2), MINOR(3), NIT(4); WARNING(5+) passes.
     run([
         "uvx", "--from",
-        "git+https://github.com/Emasoft/claude-plugins-validation@v2.151.0",
+        "git+https://github.com/Emasoft/claude-plugins-validation@v5.39.8",
         "--with", "pyyaml",
         "cpv-remote-validate", "plugin", ".", "--strict",
     ], cwd=root)
