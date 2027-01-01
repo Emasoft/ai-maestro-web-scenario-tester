@@ -4,7 +4,7 @@ title: Scenario screenshots and raw output to reports_dev, final reports tracked
 column: human_review
 status: tasked
 created: 2027-01-01T18:10:41+0100
-updated: 2027-01-01T18:18:33+0100
+updated: 2027-01-01T18:27:15+0100
 current-owner: main-agent@ai-maestro-web-scenario-tester
 created-by: main-agent@ai-maestro-web-scenario-tester
 task-type: refactor
@@ -15,7 +15,7 @@ mandated-by: none
 approved: true
 approval-judge: main-agent@ai-maestro-web-scenario-tester
 approval-datetime: 2027-01-01T18:10:41+0100
-implementation-commits: [675ac56, b645a71, 6323437]
+implementation-commits: [675ac56, b645a71, 6323437, e3a25ab]
 ---
 
 # Scenario screenshots and raw output to reports_dev, final reports tracked and sanitized
@@ -36,3 +36,4 @@ DONE in 675ac56 (scripts, tests), b645a71 (rules, agents, skills, README), 63234
 - Decision: report names stay SCEN-NNN_<ts>.report.md, not the timestamp-first form of the issue, because the improve and implement skills glob that pattern.
 - The 27 files of this repo that were under reports/ are now under reports_dev/ with the same names (TRDD-PINOOY2C cites reports/harvest-old/, now reports_dev/harvest-old/).
 - NEXT ACTION: none in code. Push needs the owner; issue #6 is closed after the push.
+- e3a25ab: projects set up before the split are warned about an old helper path or old screenshots before reports/ is un-ignored; the runner and smoke tester check the ignore line themselves. The sanitize gate is a rule agents follow, not an enforced hook.
