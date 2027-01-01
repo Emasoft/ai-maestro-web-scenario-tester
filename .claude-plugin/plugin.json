@@ -28,8 +28,7 @@
     "pipeline": {
       "intentional_divergence": [
         ".github/workflows/notify-marketplace.yml",
-        ".github/workflows/release.yml",
-        ".mega-linter.yml"
+        ".github/workflows/release.yml"
       ]
     }
   }
