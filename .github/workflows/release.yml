@@ -31,12 +31,12 @@ jobs:
           persist-credentials: false
 
       - name: Install uv
-        # enable-cache: true keys an actions/cache on UV_CACHE_DIR so the
-        # cold `uvx --from git+…` build of CPV (12-20 min, issue #114) is
-        # paid ONCE per lockfile/runner; later runs restore the warm cache.
+        # No cache here: this job publishes the release assets, and a cache written by
+        # another run could poison them (zizmor cache-poisoning). Building CPV cold
+        # costs a few minutes once per release.
         uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39 # v8.2.0
         with:
-          enable-cache: true
+          enable-cache: false
 
       - name: Set up Python
         run: uv python install 3.12
@@ -57,16 +57,8 @@ jobs:
         # gate publish.py already passed locally — pinning all three callsites
         # to the SAME ref keeps that consistent; the gate itself stays intact
         # (no security check is weakened).
-        env:
-          # Root-cause #4: skip the GitHub-anchored integrity fetch on a
-          # fresh-checkout runner (the local manifest already matches the code).
-          # Issue #140: this step deliberately does NOT pass the repo owner into
-          # CPV's private-usernames allowlist — that allowlist is the set of
-          # names to treat as PRIVATE, so seeding it with the PUBLIC owner makes
-          # CPV flag every github.com/<owner>/ URL + the owner no-reply email as
-          # a CRITICAL private-path leak, red-lighting --strict CI. In CI there
-          # is no developer local-username to protect; the public owner is public.
-          PLUGIN_SKIP_GITHUB_INTEGRITY: "1"
+        # Issue #140: this step deliberately does NOT pass the repo owner into
+        # CPV's private-usernames allowlist (see ci.yml for why).
         run: |
           set +e
           uvx --from git+https://github.com/Emasoft/claude-plugins-validation@v5.39.8               --with pyyaml               cpv-remote-validate plugin . --strict               > validation-report.txt 2>&1
