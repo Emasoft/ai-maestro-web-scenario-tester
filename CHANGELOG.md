@@ -2,6 +2,73 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.12] — 2027-01-01
+
+### Bug Fixes
+
+- Apply code-review round — consolidation vocab, Rule-12 credential leak, skills-menu placeholders, README keys, sentinel race (TRDD n/a, review round) (e53281d)
+- **rules:** Restore the 14-rule count in the scenarios-rules skill (a27adba)
+- **agents:** Write-guard ships with the plugin; runner points to Rule 0.b (TRDD-PINOOY2C) (9d9b923)
+- Clear CI strict-validator findings before push (TRDD-PINOOY2C) (2d144c1)
+- **write-guard:** Check relative and ~ paths in git -C (TRDD-8S5I66F0) (e92050c)
+- **write-guard:** Close two fail-open paths on large input (TRDD-8S5I66F0) (c6a7a5a)
+- **reports:** Protect projects set up before the reports_dev split (TRDD-WY5X8LYD) (e3a25ab)
+- **publish:** Give the validator and the tests the shared time limits (2e1dcc1)
+
+### Documentation
+
+- **design:** TRDD-8S5I66F0 — write-guard git -C relative escape parked on tooling mandate (761e607)
+- **design:** TRDD-8S5I66F0 repairs from review — approver record corrected, blocked with decision unblock-when, replacement block inlined (5366912)
+- **design:** TRDD-8S5I66F0 blocker fields conform to graph grammar — external-issue blocked-by, probe+canary, restore point (4f69a7e)
+- **design:** TRDD-8S5I66F0 — real issue filed, blocked-by re-pointed, probe hardened (9161293)
+- **design:** TRDD-8S5I66F0 — probe limitation disclosed, unblock paths completed (57a8b99)
+- **design:** TRDD-8S5I66F0 — probe remedy made actionable, unblock-when reconciled with prose (38fad18)
+- **design:** TRDD-8S5I66F0 — measured probe failure mode recorded; card FROZEN (01d529c)
+- **design:** Assembled fix-landing checklist for TRDD-8S5I66F0 / issue #5 (33f6d27)
+- **design:** Checklist repairs from round-10 review — corpus-inertness verified, test pattern pinned to existing fixture, conditional disposition marked (9a3e623)
+- **design:** Commit the janitor's H0AW1OFV proposal card (GHCFG-001 NO_PR_REVIEW) (4f1f01b)
+- **design:** Add TRDD-PINOOY2C — harvest old standalone skills/agents into the plugin (82ed267)
+- **design:** TRDD-PINOOY2C — STATE: phase 1 in progress, phase-2 verification rules (d179bc8)
+- **design:** TRDD-PINOOY2C — STATE: read-only integrity check on the untracked old folders (4edb295)
+- **design:** TRDD-PINOOY2C — phase 2 harvest checklist from the six comparison reports (b83189d)
+- **design:** TRDD-PINOOY2C — file item F as TRDD-T2ECJYZV (fixture preflight) (3631d12)
+- **rules:** Rule 0.b observe-don't-drive; fix How-To that coached agents (TRDD-PINOOY2C) (1946de5)
+- **design:** TRDD-PINOOY2C — STATE: phase 3 landed (1946de5, 9d9b923, 2c21464) (76336f6)
+- **skills:** Polish harvest wording from review (TRDD-PINOOY2C) (245bbeb)
+- **design:** TRDD-PINOOY2C — tick A1-E, record validator result and consumer-copy limitation (2bce191)
+- **design:** TRDD-PINOOY2C — phase 3 done, move to human_review (bcd0313)
+- **design:** TRDD-T2ECJYZV — original preflight implementation located (7582553)
+- **design:** TRDD-8S5I66F0 — fix landed in e92050c, move to human_review (4d8ab6a)
+- **design:** TRDD-8S5I66F0 — record c6a7a5a, clear blocker fields, retire the landing checklist (7d7b9de)
+- **rules:** Split output into reports/ and reports_dev/, sanitize before commit (TRDD-WY5X8LYD) (b645a71)
+- **design:** Add TRDD-WY5X8LYD ([#6](https://github.com/Emasoft/web-scenario-tester/issues/6)), record the withdrawn push approval on TRDD-PINOOY2C (ee78bf5)
+- **design:** TRDD-WY5X8LYD — record the migration fix (3701261)
+- **rules:** Stop mandating the literal credential — name the ref, never the value (825a209)
+- **rules:** The Rule 12 one-liner said 'Re-enter the credential' (88436d3)
+- **rules:** The SECOND literal — the step-format table mandated spelling it (d51e040)
+- **design:** Close TRDD-8S5I66F0, TRDD-WY5X8LYD and TRDD-PINOOY2C (7db2731)
+
+### Features
+
+- **consolidation:** Terminal-unsuccessful detail table; rename example prose appUrl to dashboardUrl (e63e3bf)
+- **skills:** Wire Rule 0.b into the skills that act on it; hot-swap, vision format (TRDD-PINOOY2C) (2c21464)
+- **reports:** Save screenshots under the ignored reports_dev/ (TRDD-WY5X8LYD) (675ac56)
+
+### Miscellaneous Tasks
+
+- Use amwst- prefixed names in prose; janitor withdrew H0AW1OFV (504bcb8)
+- Track reports/ in this repo (TRDD-WY5X8LYD) (6323437)
+- **publish:** Validator v5.39.8 and a bandit gate (16d692e)
+- Merge fix/credential-mandate-in-scenario-rules (already in through PR #4) (e0fe1b0)
+
+### Refactor
+
+- **write-guard:** Test scratch paths in both macOS spellings with one pattern (6ca7d0a)
+
+### Testing
+
+- **consolidation:** Functional bucket tests for done/pending split (adversarial-review round 2 follow-up) (9befc64)
+- **consolidation:** Review-round-3 cleanups — dead write, broken __main__, weak substring (246b34c)
 ## [0.1.11] — 2026-09-29
 
 ### Testing
