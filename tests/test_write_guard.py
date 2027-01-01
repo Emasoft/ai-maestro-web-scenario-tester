@@ -312,6 +312,19 @@ def test_bash_git_dash_c_relative_without_cwd_is_blocked(tmp_path):
     assert "unresolvable" in err
 
 
+def test_bash_git_dash_c_after_cd_is_resolved_against_the_payload_cwd(outside_root):
+    """KNOWN CEILING, pinned: an earlier `cd` in the same command is not tracked, so this
+    in-project command is a false block. Failing closed is the accepted side; if per-segment
+    cwd tracking is ever added, this expectation flips to ALLOW."""
+    project = outside_root / "proj"
+    project.mkdir()
+    code, err = run_guard(
+        bash_payload("cd packages/app && git -C ../.. status", project), project
+    )
+    assert code == BLOCK
+    assert "'git -C' references forbidden dir" in err
+
+
 # ── Bash: cp/mv/ln/install — destination only ────────────────────────────────
 
 
@@ -348,6 +361,19 @@ def test_cp_source_outside_destination_inside_is_allowed(tmp_path):
 def test_write_ops_outside_are_blocked(tmp_path, command):
     code, err = run_guard(bash_payload(command, tmp_path), tmp_path)
     assert code == BLOCK, f"{command!r} was not blocked"
+    assert "BLOCKED by scenarios write-guard" in err
+
+
+@pytest.mark.parametrize(
+    "command", [f"cp ./local.txt {FORBIDDEN}", f"mkdir -p {FORBIDDEN}", f"sed -i 's/a/b/' {FORBIDDEN}"]
+)
+def test_write_op_at_the_start_of_a_long_command_is_blocked(tmp_path, command):
+    """REGRESSION: the checks were gated by `echo "$CMD" | grep -q` under pipefail. On a
+    command longer than the pipe buffer grep exits at the first match, echo dies of
+    SIGPIPE, the pipeline reads as 'no match' and the whole check was skipped."""
+    padded = command + "\n" + "# padding\n" * 9000
+    code, err = run_guard(bash_payload(padded, tmp_path), tmp_path)
+    assert code == BLOCK
     assert "BLOCKED by scenarios write-guard" in err
 
 
@@ -468,9 +494,23 @@ def test_malformed_payload_blocks(tmp_path):
     assert proc.returncode == ALLOW
 
 
+def test_payload_larger_than_the_argument_limit_is_still_checked(tmp_path):
+    """REGRESSION: the payload was passed to python3 in an env var, so a file bigger than
+    the OS argument limit (1 MB on macOS, 128 KB on Linux) crashed the guard with exit 126,
+    which the harness treats as 'not blocked'."""
+    code, err = run_guard(
+        {
+            "tool_name": "Write",
+            "tool_input": {"file_path": FORBIDDEN, "content": "a" * 1_300_000},
+        },
+        tmp_path,
+    )
+    assert code == BLOCK, err
+
+
 def test_quotes_in_command_do_not_break_the_parser(tmp_path):
-    """The payload reaches python3 through an env var precisely so quotes/backslashes
-    in the command cannot break parsing."""
+    """The payload reaches python3 on stdin precisely so quotes/backslashes in the
+    command cannot break parsing."""
     code, _ = run_guard(
         bash_payload("""echo "it's \\"quoted\\"" > ./out.txt""", tmp_path), tmp_path
     )

@@ -52,18 +52,18 @@ if [ -z "${CLAUDE_PROJECT_DIR:-}" ] || [ ! -f "$SENTINEL" ]; then
 fi
 
 # Read hook JSON from stdin and pull fields via python3 — portable, no jq.
-# The JSON is passed to python3 through an env var (HOOK_JSON) rather than
-# interpolated into the heredoc, so quotes/backslashes in the command string
-# can never break the parser.
+# The JSON reaches python3 on stdin: never interpolated, so quotes/backslashes in
+# the command string cannot break the parser, and never in an env var, because a
+# payload over the OS argument limit would crash the guard (exit 126 = not blocked).
 INPUT=$(cat)
 
 json_field() {
 	# json_field <dotted.path>   e.g. json_field tool_input.file_path
-	HOOK_JSON="$INPUT" python3 - "$1" <<'PYEOF'
-import json, os, sys
+	printf '%s' "$INPUT" | python3 -c '
+import json, sys
 path = sys.argv[1].split(".")
 try:
-    obj = json.loads(os.environ.get("HOOK_JSON", ""))
+    obj = json.load(sys.stdin)
 except Exception:
     print("")
     sys.exit(0)
@@ -75,7 +75,7 @@ for key in path:
         cur = ""
         break
 print(cur if isinstance(cur, str) else "")
-PYEOF
+' "$1"
 }
 
 TOOL_NAME=$(json_field tool_name)
@@ -350,7 +350,10 @@ Bash)
 
 	# 4a. cp/mv/ln/install — destination-only check (LAST positional arg is the
 	#     write target; earlier args are read-only sources, allowed anywhere).
-	if echo "$CMD_SCAN" | grep -qE '(^|[[:space:]]|&&|\|\||;|\()[[:space:]]*(cp|mv|ln|install)([[:space:]]|$)'; then
+	#     The gates of 4a/4b read a here-string, never `echo | grep -q`: under pipefail a
+	#     long command made that pipe fail (grep quits at the first match, echo gets
+	#     SIGPIPE), which read as "no match" and skipped the check.
+	if grep -qE '(^|[[:space:]]|&&|\|\||;|\()[[:space:]]*(cp|mv|ln|install)([[:space:]]|$)' <<<"$CMD_SCAN"; then
 		cpmv_segment=$(echo "$CMD_SCAN" |
 			grep -oE '(cp|mv|ln|install)[[:space:]]+[^&|;]+' |
 			head -1 ||
@@ -379,8 +382,8 @@ Bash)
 
 	# 4b. rm/mkdir/touch/tee/chmod/chown/dd/sed-i — all-path scan (tokenize,
 	#     keep absolute-path tokens, reject any outside the allowlist).
-	if echo "$CMD_SCAN" | grep -qE '(^|[[:space:]]|&&|\|\||;|\()[[:space:]]*(rm|mkdir|touch|tee|chmod|chown|dd)([[:space:]]|$)' ||
-		echo "$CMD_SCAN" | grep -qE '(^|[[:space:]])sed[[:space:]]+-[a-zA-Z.]*i'; then
+	if grep -qE '(^|[[:space:]]|&&|\|\||;|\()[[:space:]]*(rm|mkdir|touch|tee|chmod|chown|dd)([[:space:]]|$)' <<<"$CMD_SCAN" ||
+		grep -qE '(^|[[:space:]])sed[[:space:]]+-[a-zA-Z.]*i' <<<"$CMD_SCAN"; then
 		while IFS= read -r tok; do
 			[ -z "$tok" ] && continue
 			case "$tok" in

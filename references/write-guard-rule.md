@@ -73,15 +73,29 @@ Verified with an 11-case probe suite (payloads piped straight to the script):
 
 **Correction 2027-01-01 (issue #5):** the `git -C` check was missed by that fix and kept
 its absolute-only filter, so `git -C ../..` and `git -C ~/x` still passed. It now resolves
-paths like the others. Still not extracted, so still unchecked: quoted or variable targets
-(`git -C "$dir"`), and a `-C` that is not the first option (`git -c k=v -C ../..`). A bare
-word (`git -C somerepo`) is extracted but skipped by `looks_like_path`, as for `cd`.
+paths like the others.
+
+**What the Bash scan does not catch.** It is a pattern scan, not a shell, so this list is
+of known forms, not a complete one:
+
+- Quoted targets (`git -C "$dir"`, `cd "$dir"`): never extracted.
+- Unquoted variables and `~user` (`git -C $HOME/x`, `cd $DIR/y`): extracted, but the text
+  is not expanded, so it resolves to `<cwd>/$HOME/x`, which looks in-project and passes.
+- Bare words (`git -C somerepo`): skipped by `looks_like_path`.
+- Other ways to point git elsewhere: `git -c k=v -C ../..`, `--git-dir=`, `--work-tree=`,
+  `GIT_DIR=`.
 
 **Residual ceiling (deliberate):** resolution is per-token against the payload `cwd`, NOT
 a per-segment shell interpreter — `cd a && cd b` resolves both against `cwd`, not `b`
-against `cwd/a`. Chained relative `cd`s that stay inside the allowlist are unaffected;
-an escaping chain still trips on its first escaping segment. Upgrade to per-segment cwd
-tracking only if a real command shape defeats this.
+against `cwd/a`. An escaping chain still trips on its first escaping segment. The cost is
+a false block when a later relative path climbs back out of an earlier `cd` but stays in
+the project: `cd packages/app && git -C ../.. status` is refused. Use a path relative to
+the starting directory (`git -C . status`). Upgrade to per-segment cwd tracking only if a
+real command shape defeats this.
+
+**Fixed 2027-01-01:** the `cp`/`mv` and `rm`/`mkdir`/`sed -i` checks were skipped on a
+command longer than the pipe buffer (`echo | grep -q` under `pipefail`). They now read a
+here-string.
 
 ### `--restricted` (Claude Code 2.1.248) — not a substitute for this guard
 
