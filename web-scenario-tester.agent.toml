@@ -50,5 +50,5 @@ bundled = [
 # Hard dependency (auto-installed). dev-browser lives in a DIFFERENT marketplace, so the
 # root marketplace (ai-maestro-plugins) must allowCrossMarketplaceDependenciesOn dev-browser-marketplace.
 plugins = [{ name = "dev-browser", marketplace = "dev-browser-marketplace" }]
-claude_code_version = ">=2.1.110"
+claude_code_version = ">=2.1.295"
 # optional: llm-externalizer (agent-transcript analysis, Rule 8) — documented in README, not force-installed.

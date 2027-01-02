@@ -54,6 +54,8 @@ No proposal bodies inline — just the summary.
 2. **Reports under `${MAIN_PROJECT_ROOT}/reports/scenarios-runner/`** (Rule 14). That folder is git-tracked: put no credentials or private system details in a proposal, and refer to screenshots by path.
 3. **NEVER use `git add -A`, `git add .`, or `git push`.** (You generally do not commit — the orchestrator handles git.)
 4. **NEVER spawn nested subagents.**
+5. A refusal that contains `blocking because onFailure is "block"` does not mean that the call is forbidden: the write-guard could not check it. After `timed out`, run the same call again, at most twice. After `failed`, do not run it again. If it stays refused, name the refusal in your final text instead of an `Improvements:` path that does not exist.
+
 ## Examples
 
 <example>

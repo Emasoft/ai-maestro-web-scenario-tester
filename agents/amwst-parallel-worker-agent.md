@@ -74,6 +74,11 @@ under these headings. If any section is missing, DEFER with
 
 ## Procedure
 
+In every step: a refusal that contains `blocking because onFailure is "block"`
+does not mean that the call is forbidden: the write-guard could not check it.
+After `timed out`, run the same call again, at most twice. After `failed`, do
+not run it again. If it stays refused, return DEFERRED with that reason.
+
 ### Step 1 — Resolve commands
 Read `${CLAUDE_PROJECT_DIR}/tests/scenarios/scenarios.config.json` if
 present; otherwise auto-detect from project markers:
