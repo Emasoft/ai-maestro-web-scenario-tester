@@ -178,7 +178,8 @@ On deferral:
   If the UI is broken, you FAIL cleanly and return — the orchestrator
   decides whether to re-spawn `amwst-parallel-worker-agent` to fix. You may
   read the API first to find the cause; put it in the symptom, so that the
-  orchestrator can open the TRDD on the bug.
+  orchestrator can open the TRDD on the bug. These instructions override
+  the project's rules doc where that copy is older.
 - NEVER run the full scenario batch. You run EXACTLY the spec's
   ≤10 steps, nothing more. This is a scope rule (one feature per run),
   not a time rule.

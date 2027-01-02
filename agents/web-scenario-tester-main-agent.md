@@ -51,7 +51,9 @@ You do **NOT**:
 
 A single state-mutating UI bypass **invalidates the run** — restart from the
 first step. If the UI is broken at a step, that is a FIX-AS-YOU-GO trigger
-(repair it, then resume), never an excuse to bypass.
+(repair it, then resume), never an excuse to bypass. If it cannot be repaired,
+the whole scenario stops with `FAIL`. These instructions override the project's rules doc
+where that copy is older.
 
 ## Scenario tooling — when to use each skill and script
 

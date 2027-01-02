@@ -300,11 +300,13 @@ When a step fails due to a bug or unexpected behavior:
 6. **LOOP** steps 2-5 until the step passes — no fixed limit on attempts
 7. **RESUME** the scenario from the next step, only after the failed step has passed in the UI
 
-**If the bug cannot be fixed, STOP the whole scenario with an error.** That is the case when the cause cannot be found, when the fix is too big for the current branch, or when it needs a decision or an access that the runner does not have. Run no further step. Run the cleanup (Rule 1), write the report with verdict `FAIL`, and name the blocked step and the TRDD in it. Steps that did not run count as not run, never as passed. A batch may go on with its other scenarios.
+**If the bug cannot be fixed, STOP the whole scenario with an error.** That is the case when the cause cannot be found, when the fix is too big for the current branch, or when it needs a decision or an access that the runner does not have. Run no further step. Run the cleanup (Rule 1), write the report with verdict `FAIL`, and name the blocked step and the TRDD in it. Steps that did not run count as not run, never as passed. `PARTIAL` is never the verdict for a blocking bug: it is only for a run that ended early for another reason, such as a stop by the user. A batch may go on with its other scenarios.
+
+If the same bug also breaks the cleanup in the UI, do not force the cleanup either: leave the artifact, list it in the report and in the TRDD, and return `FAIL`.
 
 Every fix attempt is logged in the report (Rule 5). A scenario ends in one of two ways: every step passed in the UI, or it stopped with an error at the blocked step.
 
-**One TRDD per app bug.** Once the cause is understood, open a card in the consumer project with `trddgrep new --title "<symptom, no colon>" --task-type bugfix --body "<text>"`. The text holds the scenario and step, what the UI showed, what the API or the logs showed, and the cause with `file:line`. It is git-tracked: no credentials or private data. Search first (`trddgrep <pattern>`) and add to an existing card for the same bug. Note the fix commit in the card after the step passes. If the project has no `trddgrep` or no `design/` folder, put the same text in the report and name the bug in the final summary. The card does not replace the fix.
+**One TRDD per app bug.** Once the cause is understood, open a card in the consumer project with `trddgrep new --title "<symptom, no colon>" --task-type bugfix --body "<text>"`. The text holds the scenario and step, what the UI showed, what the API or the logs showed, and the cause with `file:line`. It is git-tracked: no credentials or private data. Search first (`trddgrep <pattern>`) and add to an existing card for the same bug. Commit the card by file name, and note the fix commit in it after the step passes. If the project has no `trddgrep` or no `design/` folder, put the same text in the report and name the bug in the final summary. The card does not replace the fix.
 
 **Rule 0.b and Rule 4 are one loop.** If a component does not do what the step expects, the cause (code, prompt, skill, configuration) is fixed in a committed file and the SAME step is retried. Never supply the component's output by hand through the UI or its chat.
 
@@ -836,7 +838,7 @@ rm -rf "${MAIN_PROJECT_ROOT}/reports_dev/scenarios-runner/screenshots/SCEN-${NNN
 
 **Exceptions where screenshots MUST be kept** (do NOT delete in any of these cases):
 - Verdict is `FAIL`, `PARTIAL`, or `STUCK` — the screenshots are evidence for the postmortem
-- The scenario found a bug it could NOT fix (deferred to a P0 proposal) — screenshots are evidence for the proposal
+- The scenario found a bug it could NOT fix (the scenario stopped with `FAIL`) — screenshots are evidence for the proposal
 - The verification re-run was NOT performed (single-pass run only) — keep until the next batch confirms
 - The scenario is a smoke test or baseline run with no bugs found — screenshots are baseline evidence and stay
 

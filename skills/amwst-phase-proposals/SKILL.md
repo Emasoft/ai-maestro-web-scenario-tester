@@ -26,7 +26,7 @@ proposals. You do NOT drive the UI and you do NOT fix code.
 - The runner's MEMORY (recurring patterns), if present.
 
 ## Analyse (think about what the run exposed)
-1. Bugs found that remain unfixed (the runner deferred them).
+1. Bugs found that remain unfixed (the scenario stopped with `FAIL`, or the bug did not block a step).
 2. Pre-existing issues that interfered with the run.
 3. Workflow inefficiencies in how the app or the test behaved.
 4. API / UX design issues that caused retries or confusion.

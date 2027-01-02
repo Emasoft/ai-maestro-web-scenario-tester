@@ -74,10 +74,12 @@ def test_shell_script_parses(path):
 
 
 def _cardinal_rule(relative_path: str) -> str:
-    """The cardinal-rule section, without the closing sentence that differs per file."""
+    """The cardinal-rule section, without the closing sentences that differ per file."""
     text = (REPO_ROOT / relative_path).read_text(encoding="utf-8")
     section = text.split("## CARDINAL RULE: only the UI moves a scenario forward\n", 1)[1]
-    return section.split("The API may be read for two purposes only:", 1)[0]
+    last = "and to find the cause of a bug.\n"
+    assert last in section
+    return section.split(last, 1)[0]
 
 
 def test_cardinal_rule_is_the_same_in_claude_md_and_the_shipped_rules() -> None:
