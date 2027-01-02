@@ -117,8 +117,8 @@ Copy this checklist and track your progress:
 6. Collect the 2-line summary each runner returns, and parse out its `Report:` path.
 7. For EACH runner that returned a report, spawn an `amwst-scenario-proposer` agent via the Agent tool (see proposer spawn template below), passing the scenario file path, `${CLAUDE_PROJECT_DIR}`, and that runner's report path. When several reports came back, issue all the proposer Agent calls in the SAME turn so they run in parallel too.
 8. Collect the 2-line summary each proposer returns, and parse out its `Improvements:` path.
-9. **Deactivate the write-guard (run END):** delete `${CLAUDE_PROJECT_DIR}/.claude/scenario_is_running.json`. Do this ALWAYS — after success, after FAIL, and on any early abort/error path — so the guard is never left armed for ordinary work. It is the LAST thing you do, after both the runner and proposer summaries are collected.
-10. Return the per-scenario summaries to the user — BOTH the runner's `Report:` line AND the proposer's `Improvements:` line. Do not paste report content, step tables, or screenshots inline — just the summaries and the paths.
+9. **Deactivate the write-guard (run END):** delete `${CLAUDE_PROJECT_DIR}/.claude/scenario_is_running.json`. Do this ALWAYS, on every exit path, after both the runner and proposer summaries are collected.
+10. Return the per-scenario summaries to the user — BOTH the runner's `Report:` line AND the proposer's `Improvements:` line. Do not paste report content inline.
 
 ### Rules reference
 
@@ -134,7 +134,7 @@ The run is two agents per scenario, in order: first the `amwst-scenario-runner` 
 Agent(
     description: "Run SCEN-<NNN>",
     subagent_type: "amwst-scenario-runner",
-    prompt: "Run the UI scenario at <absolute-path-to-SCEN-NNN_*.scen.md>. Project: ${CLAUDE_PROJECT_DIR}. Rules file: <resolved-rules-path>. Follow the 14 rules end-to-end: read the rules + the scenario, do Phase 0 SAFE-SETUP (git status, STATE-WIPE backup, health check, baseline screenshot), execute every step via the dev-browser plugin (load the dev-browser:dev-browser skill; take a fresh snapshotForAI before each action; screenshot every step), apply Rule 4 FIX-AS-YOU-GO for any bug (TRDD, fix, retry in the UI; not fixable: stop the whole scenario with FAIL, never bypass), handle the Rule 12 sudo modal on strict ops, run the CLEANUP phase via the UI, write ONLY the Rule 9 report under ${CLAUDE_PROJECT_DIR}/reports/scenarios-runner/ (do NOT write the 11th-hour proposals — a separate proposer agent does that). Return ONLY the 2-line summary, including the `Report:` path."
+    prompt: "Run the UI scenario at <absolute-path-to-SCEN-NNN_*.scen.md>. Project: ${CLAUDE_PROJECT_DIR}. Rules file: <resolved-rules-path>. Follow the 14 rules end-to-end: read the rules + the scenario, do Phase 0 SAFE-SETUP (git status, STATE-WIPE backup, health check, baseline screenshot), execute every step via the dev-browser plugin (load the dev-browser:dev-browser skill; take a fresh snapshotForAI before each action; screenshot every step), apply Rule 4 FIX-AS-YOU-GO for any bug (TRDD, fix, retry in the UI; not fixable: stop the scenario with FAIL, never bypass), handle the Rule 12 sudo modal on strict ops, run the CLEANUP phase via the UI, write ONLY the Rule 9 report under ${CLAUDE_PROJECT_DIR}/reports/scenarios-runner/ (do NOT write the 11th-hour proposals — a separate proposer agent does that). Return ONLY the 2-line summary, including the `Report:` path."
 )
 ```
 
