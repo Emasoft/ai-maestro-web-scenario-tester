@@ -67,6 +67,10 @@ under these headings. If any section is missing, DEFER with
 2. **File scope** — explicit list of files you are allowed to edit.
    Files outside this list MAY be read but MUST NOT be written. Write-guard
    will block attempts anyway, but you must respect it by design.
+   A refusal that says `timed out; blocking because onFailure is "block"` is
+   different: the guard was too slow to check the call, and the call itself
+   may be allowed. Run the same call again, at most twice. If it is still
+   refused, return DEFERRED with that reason.
 3. **Acceptance criteria** — ≤5 bullets, each objectively verifiable.
 4. **Smoke test** — a ≤10-step plan the orchestrator will run AFTER you
    merge. You don't run it; you just read it to understand what "done"

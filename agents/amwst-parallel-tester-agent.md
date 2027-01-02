@@ -58,6 +58,11 @@ you have:
   write-guard enforces this only while a scenario-run sentinel exists, so do
   not attempt it.
 
+A refusal that says `timed out; blocking because onFailure is "block"` is
+different: the guard was too slow to check the call, and the call itself may
+be allowed. Run the same call again, at most twice. If it is still refused,
+return DEFERRED with that reason.
+
 You click, type, read the screen, and confirm.
 
 ## Memory

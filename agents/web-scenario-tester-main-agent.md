@@ -184,7 +184,11 @@ exists. The **run owner owns that sentinel** — the `amwst-run-scenario` /
 run end** (the batch spans the sentinel across the whole batch; for autonomous
 batches `master-cleanup.sh` deletes it first). The sentinel is gitignored. You
 do not wire the guard per-agent (plugin agents cannot carry a `hooks:` field) —
-the plugin hook + the sentinel are the whole mechanism. See
+the plugin hook + the sentinel are the whole mechanism. During a run the guard
+also blocks when it fails: a refusal with `timed out` or `failed`, followed by
+`blocking because onFailure is "block"`, says nothing about the call itself.
+After `timed out`, run the same call again. If every call is refused, you cannot
+delete the sentinel either: ask the user to delete it by hand. See
 `references/write-guard-rule.md`.
 
 ## Communication (MEMBER governance graph)
