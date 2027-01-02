@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.16] — 2027-01-02
+
+### Documentation
+
+- **changelog:** Name the minimum Claude Code version of 0.1.15 ([#19](https://github.com/Emasoft/ai-maestro-web-scenario-tester/issues/19)) (e91511c)
+- **rules:** Let scenarios read the app's API, next to the UI check ([#11](https://github.com/Emasoft/ai-maestro-web-scenario-tester/issues/11)) (19b9697)
+- **rules:** Cardinal rule, only the UI moves a scenario forward ([#11](https://github.com/Emasoft/ai-maestro-web-scenario-tester/issues/11)) (095cd95)
+- **rules:** Close the soft endings around the cardinal rule ([#11](https://github.com/Emasoft/ai-maestro-web-scenario-tester/issues/11)) (a33c6e8)
+- **skills:** Keep the run skill under the validator token limit ([#11](https://github.com/Emasoft/ai-maestro-web-scenario-tester/issues/11)) (ab498dc)
 ## [0.1.15] — 2027-01-02
 
 **Requires Claude Code 2.1.295 or later** (before: 2.1.110): the write-guard uses the hook setting `onFailure`.
