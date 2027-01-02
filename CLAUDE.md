@@ -29,7 +29,7 @@ Every rule, agent, skill and script in this repository must agree with this. Ful
 - GitHub sometimes cancels a macOS job after 15 minutes without giving it a machine. Rerun it: `gh run rerun <run-id> --failed`.
 - The spelling check reads every file that a pull request changes, old lines included. Add new words to `.cspell.json`.
 - A `SKILL.md` body may have at most about 5000 tokens, or the validator blocks. `amwst-run-scenario` is close to the limit: move detail to `references/`.
-- Do not list `.mega-linter.yml` under `intentional_divergence` in `plugin.json`: the validator then reports blocking findings on the tests.
+- Do not write the file name of the MegaLinter configuration in this file or in the plugin manifest. The validator follows it to the tests and then reports them as blocking findings (`Emasoft/claude-plugins-validation` issue 409).
 - Put nothing private in tracked files: the repository is public.
 
 ## Releasing
