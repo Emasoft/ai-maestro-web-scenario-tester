@@ -332,13 +332,15 @@ The scenario report (`reports/scenarios-runner/<scenario-name>_<timestamp>.repor
 **NEVER bypass the UI** to achieve a step's goal. All interactions must go through the browser:
 
 - Click buttons, fill forms, select options — via `dev-browser` per Rule 8. Legacy chrome-devtools-mcp support is deprecated.
-- Do NOT call API endpoints directly with a command-line HTTP client (except for read-only state verification AFTER a UI action)
+- Do NOT call API endpoints directly with a command-line HTTP client (except for read-only state verification, see below)
 - Do NOT modify settings files directly
 - Do NOT run CLI commands to achieve what the UI should do
 
 If the UI cannot accomplish a step, that is a **BUG** — fix it (Rule 4), don't bypass it.
 
-**Exception:** State verification (reading API responses, checking files) is allowed after a UI action to confirm the backend state matches what the UI shows. Reads never violate Rule 6.
+**Exception:** Read-only state verification (a `GET` to the app's API, checking files) is allowed at any time, for example to confirm after a UI action that the backend state matches what the UI shows. Reads never violate Rule 6.
+
+**A read never replaces the UI check.** Whatever the UI shows must be checked in the UI: a step with a visible result does not pass on an API response alone. Use a read for state that the UI does not show, or as a second check. If the UI and the API disagree, that is a **BUG** (Rule 4).
 
 **Additional allowed surface:** pre/post-scenario fixture scripts (`setup-SCEN-NNN.sh`, `cleanup-SCEN-NNN.sh`) that run OUTSIDE the scenario step sequence. Prefer UI-driven setup/restore; use these only when a UI path is genuinely unavailable.
 
@@ -1286,7 +1288,7 @@ worktrees should be minimal. Implementation is fast.
 
 | Time (UTC) | Active account | Recovery delay | Cron fires queued |
 |---|---|---|---|
-| 2026-04-15T14:23 | emanuele | 8 min | 3 |
+| 2026-04-15T14:23 | `<account>` | 8 min | 3 |
 | … | … | … | … |
 ```
 
@@ -1386,7 +1388,7 @@ In a scenario test, you are **impersonating the user**. You sit in front of the 
 
 - You click buttons, fill forms, read what's on screen, and make decisions based on what you see.
 - When the scenario says "Create an agent", you use the wizard in the browser — not an API call.
-- When you need to verify something, you look at the Profile panel, the sidebar, or the terminal output — not a curl response.
+- When you need to verify something, you look at the Profile panel, the sidebar, or the terminal output. A read-only API call may confirm it, never replace it (Rule 6).
 
 ### Talk to your agents
 

@@ -81,7 +81,7 @@ Every step you draft must comply with:
 
 - **Rule 1 CLEAN-AFTER-YOURSELF** — the last phase reverts everything created
 - **Rule 2 0-IMPACT** — use test-prefixed names (`scen-test-*`, `scen-<name>-*`) for all created artifacts; never mutate existing user resources
-- **Rule 6 STICK-TO-UI** — every Action must be a UI interaction (click, fill, wait). No `rm`, `mv`, `kill`, `curl -X POST|PUT|DELETE|PATCH`, or `echo ... >` in Action fields. Read-only state verification via API or `cat` is allowed in Verify fields only.
+- **Rule 6 STICK-TO-UI** — every Action must be a UI interaction (click, fill, wait). No `rm`, `mv`, `kill`, `curl -X POST|PUT|DELETE|PATCH`, or `echo ... >` in Action fields. Read-only state verification via API or `cat` is allowed in Verify fields only, next to the visible check and never instead of it.
 - **Rule 8 DEV-BROWSER** — every UI interaction is driven through the `dev-browser` CLI; snapshot the accessibility tree before interacting. No chrome-devtools MCP steps.
 - **Rule 10 PHOTOSTORY** — every step must have a timestamped screenshot saved under the project-root `reports_dev/scenarios-runner/screenshots/`; the Verify field references the screenshot filename
 - **Rule 12 SUDO-MODE** — if the step hits a destructive operation (delete, change credential, etc.) and the project has a re-auth gate, the Action must include the credential re-entry sub-step

@@ -48,7 +48,7 @@ Copy this checklist and track your progress:
 3. **STATE-WIPE** — Backup config files at start, restore at end via UI first, files second.
 4. **FIX-AS-YOU-GO** — STOP → DIAGNOSE → FIX → REBUILD → RETRY → LOOP → RESUME. No abandonment.
 5. **TRACK-AND-REPORT** — Log every step, bug, issue in the scenario report with IDs, status, screenshots.
-6. **STICK-TO-UI** — All interactions via browser. No curl mutations, no direct file edits, no bash deletions.
+6. **STICK-TO-UI** — All interactions via browser. No curl mutations, no direct file edits, no bash deletions. Read-only API calls may confirm state, never replace a visible check.
 7. **SAFE-SETUP** — Commit, record hash, build, start server, verify health, kill orphans BEFORE Phase 1.
 8. **DEV-BROWSER** — Drive the app via the `dev-browser` CLI (loaded via the `dev-browser:dev-browser` skill). Always snapshot the accessibility tree before interacting.
 9. **REPORT-FORMAT** — Follow the structured markdown template with frontmatter, steps, bugs, verification.

@@ -126,9 +126,10 @@ Reason: <one-line>
 ### Step 3 — Execute steps 1..N
 For each numbered step in the smoke-test plan:
 
-1. Execute it via dev-browser OR read-only API call (`fetch` from
-   within the dev-browser script is fine for GETs; never POST/PATCH/DELETE).
-2. Capture the observed result.
+1. Execute it via dev-browser.
+2. Capture the observed result from the UI. A read-only API call (`fetch`
+   from within the dev-browser script, GET only) may confirm it, or show
+   state that the UI does not show. It never replaces a visible check.
 3. Compare to the step's expected result.
 4. If the step fails, check that git ignores the screenshot folder
    (`git -C "$MAIN_PROJECT_ROOT" check-ignore -q reports_dev/x`). If it does not,

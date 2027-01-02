@@ -152,7 +152,8 @@ handling. Follow it for every step. The essentials (the skill expands each):
 2. **Snapshot SCOPED** — `page.snapshotForAI()` (track: "main" after the first),
    scoped to the subtree under test, never whole-page.
 3. **Act** via Playwright; **verify** from the scoped a11y text or a read-only
-   state check (`curl GET` — reads allowed, writes not — Rule 6).
+   state check (`curl GET` — reads allowed, writes not; a visible result is always
+   checked in the UI — Rule 6).
 4. **Screenshot the REGION** (region-capture helper, clipped — not the full
    page) to
    `${MAIN_PROJECT_ROOT}/reports_dev/scenarios-runner/screenshots/SCEN-${NNN}_${RUN_ID}/S<step>_${RUN_ID}_<short-desc>.jpg`,
