@@ -173,9 +173,8 @@ This plugin ships a PreToolUse **write-guard** hook (`hooks/hooks.json` →
 `scripts/amwst_subagent-write-guard.sh`) that confines scenario subagents to the
 project root / scratch — covering the `isolation: worktree` process-escape gap.
 Claude Code 2.1.222 narrowed that gap upstream, but by how much is untested; the
-guard runs on every scenario run regardless of CLI version. Note its measured
-limit: the Bash checks validate ABSOLUTE paths only, so a relative escape
-(`cd ../.. && echo > f`) is not blocked — see the KNOWN GAP section in
+guard runs on every scenario run regardless of CLI version. It checks
+absolute, `~` and relative paths; what it still misses is listed in
 `references/write-guard-rule.md`.
 Because a plugin hook loads in every session, the guard is **SENTINEL-GATED**:
 it is inert unless `${CLAUDE_PROJECT_DIR}/.claude/scenario_is_running.json`
