@@ -222,6 +222,20 @@
     "esac",
     "gpgsign",
     "unpinnable",
-    "unpushed"
+    "unpushed",
+    "cooldown",
+    "foldfix",
+    "gitfix",
+    "hbeof",
+    "inspectable",
+    "interhosts",
+    "mgmt",
+    "recognise",
+    "recognises",
+    "teamslug",
+    "unpersist",
+    "unsanitized",
+    "untimestamped",
+    "workdirs"
   ]
 }

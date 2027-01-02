@@ -72,7 +72,7 @@ After the edit, scan the entire file for rule violations.
 | `sed -i` | Direct file edit | Edit via UI |
 | `git commit` | Project mutation | Out of scope for UI tests |
 
-Read-only uses (Verify fields only) are allowed: `curl -s .../api/... | jq`, `cat`, `ls`, `grep`, and read-only session/listing commands.
+Read-only uses (Verify fields only) are allowed: `curl -s .../api/... | jq`, `cat`, `ls`, `grep`, and read-only session/listing commands. They verify a UI action, they never replace it or the UI check: if the result is visible, the Verify field names what the UI shows.
 
 **Rule 1 CLEAN-AFTER-YOURSELF** — every artifact added in the scenario must be removed in Phase CLEANUP. After an edit that adds a `Creates:` field, verify a matching cleanup step exists.
 

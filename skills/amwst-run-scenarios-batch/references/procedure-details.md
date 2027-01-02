@@ -61,7 +61,7 @@ For each scenario ID `N` in the parsed list, in numeric order:
    Agent(
        description: "Run SCEN-<padded-id> end-to-end",
        subagent_type: "amwst-scenario-runner",
-       prompt: "Run scenario number <N>. Scenario file: ${CLAUDE_PROJECT_DIR}/tests/scenarios/SCEN-<padded-id>_*.scen.md. Rules file: <resolved-rules-path>. Follow rules 1-14, drive the app via the dev-browser CLI (Rule 8 — loaded via Skill(skill: 'dev-browser:dev-browser')), write ONLY the Rule 9 report under ${CLAUDE_PROJECT_DIR}/reports/scenarios-runner/, and return a 2-line summary ([PASS|FAIL|PARTIAL] SCEN-NNN — … + Report: <path>)."
+       prompt: "Run scenario number <N>. Scenario file: ${CLAUDE_PROJECT_DIR}/tests/scenarios/SCEN-<padded-id>_*.scen.md. Rules file: <resolved-rules-path>. Follow rules 1-14. Only the UI moves the scenario forward: a bug that blocks a step gets a TRDD and a fix, then the same step again in the UI; if it cannot be fixed, stop the whole scenario with FAIL, never bypass it. Drive the app via the dev-browser CLI (Rule 8 — loaded via Skill(skill: 'dev-browser:dev-browser')), write ONLY the Rule 9 report under ${CLAUDE_PROJECT_DIR}/reports/scenarios-runner/, and return a 2-line summary ([PASS|FAIL|PARTIAL] SCEN-NNN — … + Report: <path>)."
    )
    ```
    Wait for the subagent to return. Parse the 2-line result into pass/fail/partial + the Report path.

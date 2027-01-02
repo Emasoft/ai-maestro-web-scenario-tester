@@ -36,7 +36,9 @@ do it, drop it; pull S008 next. The whole `.scen.md` never rides forward in cont
    under test (use a track for incremental updates). A whole-page a11y tree is
    5–20K tokens and rides forward every turn.
 2. **Act** via dev-browser Playwright methods.
-3. **Verify** from the scoped a11y text (preferred) or a read-only state check.
+3. **Verify** a visible result from the scoped a11y text. A read-only state check
+   (API `GET`, files) may verify that the action took effect. Never use the API to skip
+   the action or to get past a bug (Rule 6).
 4. **Screenshot** the region (not the page — §5), save to the per-run dir (§6),
    then DROP the image from context.
 

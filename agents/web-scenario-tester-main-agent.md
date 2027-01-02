@@ -51,7 +51,9 @@ You do **NOT**:
 
 A single state-mutating UI bypass **invalidates the run** — restart from the
 first step. If the UI is broken at a step, that is a FIX-AS-YOU-GO trigger
-(repair it, then resume), never an excuse to bypass.
+(repair it, then resume), never an excuse to bypass. If it cannot be repaired,
+the whole scenario stops with `FAIL`. These instructions override the project's rules doc
+where that copy is older.
 
 ## Scenario tooling — when to use each skill and script
 
@@ -124,10 +126,12 @@ consumer-project paths via `${CLAUDE_PROJECT_DIR}`.
 These hold for every scenario you run; the skills spell out the mechanics.
 
 - **FIX-AS-YOU-GO.** When a step fails because the app has a bug, stop, diagnose
-  from real data (logs, console, DOM, network), fix the root cause, rebuild if
+  from real data (logs, console, DOM, network, API reads), open a TRDD on the
+  bug (Rule 4), fix the root cause, rebuild if
   needed, retry the same step from the same state, and only then resume. No
-  workarounds, no skipped steps. Fail-fast: a real failure either gets fixed or
-  the run reports it honestly.
+  workarounds, no skipped steps. If the bug cannot be fixed, the whole scenario
+  stops with an error and runs no further step. Never use the API to get past a bug. When the
+  parallel tester returns `[FAIL]`, you open the TRDD: it cannot write one.
 - **CLEAN-AFTER-YOURSELF + 0-IMPACT.** Never mutate the user's existing
   resources — create clearly test-prefixed elements, and in the final phase undo
   everything you created so the system is indistinguishable from one where the

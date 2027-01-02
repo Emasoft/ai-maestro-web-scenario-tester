@@ -71,3 +71,19 @@ def test_role_file_lists_every_skill():
 def test_shell_script_parses(path):
     proc = subprocess.run(["bash", "-n", str(path)], capture_output=True, text=True)
     assert proc.returncode == 0, proc.stderr
+
+
+def _cardinal_rule(relative_path: str) -> str:
+    """The cardinal-rule section, without the closing sentences that differ per file."""
+    text = (REPO_ROOT / relative_path).read_text(encoding="utf-8")
+    section = text.split("## CARDINAL RULE: only the UI moves a scenario forward\n", 1)[1]
+    last = "and to find the cause of a bug.\n"
+    assert last in section
+    return section.split(last, 1)[0]
+
+
+def test_cardinal_rule_is_the_same_in_claude_md_and_the_shipped_rules() -> None:
+    """Installed plugins do not load CLAUDE.md, so the shipped rules need the same text."""
+    rule = _cardinal_rule("CLAUDE.md")
+    assert "No exceptions" in rule
+    assert rule == _cardinal_rule("references/SCENARIOS_TESTS_RULES.md")

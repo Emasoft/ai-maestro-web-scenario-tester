@@ -28,6 +28,12 @@ blob rides forward).
   >300-line file read rides forward in context every turn. Do NOT add an MCP server
   just for reads.
 - Re-take a fresh SCOPED snapshot of the failing region.
+- Read the app's API (`GET` only) when it helps to find the cause. Never call it to
+  produce the result that the broken step should have produced (Rule 6).
+
+Then open a TRDD on the app bug, one per bug: `trddgrep <pattern>` to find an existing card,
+else `trddgrep new --title "<symptom, no colon>" --task-type bugfix --body "<text>"`. Content and the
+case without `trddgrep`: Rule 4. Then go on with the fix.
 
 ## 2. Fix the root cause
 Edit the app source with the Edit tool. Check your fix with the lean wrappers
@@ -48,8 +54,13 @@ or the conventional command for the stack), wait for health, then retry the SAME
 step from the same state. Loop diagnose→fix→rebuild→retry until it passes (no
 attempt cap).
 
+**Not fixable** (cause not found, fix too big for the current branch, needs a decision or
+access you do not have): stop the whole scenario. Run no further step, never go around the
+bug. Clean up, report `FAIL` with the blocked step and the TRDD (Rule 4).
+
 ## 4. Record it
-- In the report: `file:line`, the root cause, and the step id that verified the fix.
+- In the report: `file:line`, the root cause, the TRDD id, and the step id that verified the fix.
+- In the TRDD: the fix commit.
 - In the runner's MEMORY: a one-line pattern so the next run recognises it instantly.
 
 Then return to `amwst-phase-execute` and continue with the next step.
@@ -62,5 +73,6 @@ mix proposal-writing into this fix loop.
 ## Done when
 
 - [ ] The previously failing step passes after the root-cause fix.
+- [ ] A TRDD on the bug names the cause and the fix commit (without `trddgrep`: the report does).
 - [ ] The fix is recorded (report `file:line` + verifying step id, and a one-line MEMORY pattern).
-- [ ] Execution resumes at the next step (back in `amwst-phase-execute`).
+- [ ] Execution resumes at the next step (back in `amwst-phase-execute`), or the scenario stopped with `FAIL` because the bug cannot be fixed.

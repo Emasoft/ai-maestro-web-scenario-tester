@@ -50,7 +50,7 @@ Look for recurring problems across runs. Common patterns:
 4. **Unclear verification** — a step's Verify field is vague (`Verify: item is shown`) and runs produce ambiguous PASS/FAIL. Tighten to an exact text match or screenshot comparison.
 5. **Cleanup drift** — the scenario's cleanup phase missed an artifact in some runs. Add explicit cleanup step.
 6. **Wrong cleanup order** — sessions or created folders leak because cleanup deletes resources in the wrong order. Reorder the cleanup phase.
-7. **Rule 6 violation that crept in** — a previous edit introduced a forbidden token (bash deletion, curl API call) that ran without being caught.
+7. **Rule 6 violation that crept in** — a previous edit introduced a forbidden token (bash deletion, mutating curl API call) or an API call that replaces a UI step, and it ran without being caught. An API `GET` in a Verify field is allowed.
 8. **Prerequisite drift** — a prerequisite was added to the app but never added to the scenario's frontmatter, causing intermittent failures.
 
 Think deeply about each pattern. Do not propose a change unless it is supported by at least two runs or one catastrophic failure.
