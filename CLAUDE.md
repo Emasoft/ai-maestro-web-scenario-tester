@@ -19,6 +19,7 @@ Every rule, agent, skill and script in this repository must agree with this. Ful
 ## Setup in a fresh clone
 
 - Publishing needs `uv`, `git-cliff`, `trufflehog` and `gh`, logged in with push rights.
+- Run `uv sync --extra dev` once. Without it the tests, the linters and a release cannot run.
 - Run `uv run python scripts/publish.py --install-hook` once, before the first push.
 - This repository is complete. The gitignored `*_dev` folders, caches and logs of an older checkout are not needed.
 
@@ -35,7 +36,11 @@ Every rule, agent, skill and script in this repository must agree with this. Ful
 ## Releasing
 
 1. On an up-to-date `master`, run `uv run python scripts/publish.py --patch`. Change nothing in the folder while it runs.
-2. If it stops before the push, run it again: it continues. If the tag is already on GitHub, do not run it again, but check step 3 and finish what is missing.
+2. If it stops, look at how far it came:
+   - The tag is on GitHub: do not run it again. Check step 3 and finish what is missing.
+   - The release commit exists only locally: run it again, it continues.
+   - No release commit, but changed files: these are the started version bump (`plugin.json`, `CHANGELOG.md`, `README.md`, `pyproject.toml`, `uv.lock`). Check with `git diff` that nothing else is in them, restore them with `git restore <files>`, then run it again.
+   - No changed files: fix the cause and run it again.
 3. Check both tags (`v<version>` and `web-scenario-tester--v<version>`), the GitHub release page, the release workflow, the CI on `master`, and the version in the `Emasoft/ai-maestro-plugins` marketplace.
 
 More background: `docs/lessons-learned.md`. Open work and decisions: the GitHub issues.
