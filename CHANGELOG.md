@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [0.1.15] — 2027-01-02
 
+**Requires Claude Code 2.1.295 or later** (before: 2.1.110): the write-guard uses the hook setting `onFailure`.
+
 ### Bug Fixes
 
 - **publish:** Scan for secrets, commit only known files, block every validator failure ([#14](https://github.com/Emasoft/ai-maestro-web-scenario-tester/issues/14)) (e26c6fe)
