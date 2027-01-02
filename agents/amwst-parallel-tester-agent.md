@@ -88,8 +88,8 @@ The orchestrator passes you a prompt containing exactly these sections:
    objectively verifiable.
 3. **Smoke-test plan** — ≤10 numbered steps. Each step is either a
    UI interaction ("click Settings → Diagnostics → observe …") or a
-   read-only API verification ("GET <endpoint> — assert
-   `field >= 1`"). Steps MUST be deterministic — no "wait for user
+   read-only API verification of a UI step before it ("GET <endpoint> —
+   assert `field >= 1`"). Steps MUST be deterministic — no "wait for user
    input" steps, no "decide based on mood" steps.
 4. **Preconditions** — what the dashboard state must be BEFORE you
    start (e.g. "the app is logged in", "no entity named
@@ -126,10 +126,10 @@ Reason: <one-line>
 ### Step 3 — Execute steps 1..N
 For each numbered step in the smoke-test plan:
 
-1. Execute it via dev-browser.
-2. Capture the observed result from the UI. A read-only API call (`fetch`
-   from within the dev-browser script, GET only) may confirm it, or show
-   state that the UI does not show. It never replaces a visible check.
+1. Perform every action in the UI via dev-browser. An API verification step
+   uses `fetch` from within the dev-browser script, GET only. Never use the
+   API to skip a UI step or to get past a bug.
+2. Capture the observed result, a visible one from the UI.
 3. Compare to the step's expected result.
 4. If the step fails, check that git ignores the screenshot folder
    (`git -C "$MAIN_PROJECT_ROOT" check-ignore -q reports_dev/x`). If it does not,
@@ -176,7 +176,9 @@ On deferral:
 
 - NEVER apply Rule 4 FIX-AS-YOU-GO. You are not allowed to edit code.
   If the UI is broken, you FAIL cleanly and return — the orchestrator
-  decides whether to re-spawn `amwst-parallel-worker-agent` to fix.
+  decides whether to re-spawn `amwst-parallel-worker-agent` to fix. You may
+  read the API first to find the cause; put it in the symptom, so that the
+  orchestrator can open the TRDD on the bug.
 - NEVER run the full scenario batch. You run EXACTLY the spec's
   ≤10 steps, nothing more. This is a scope rule (one feature per run),
   not a time rule.

@@ -8,6 +8,20 @@ Every scenario run should produce a `scenario_proposed-improvements_<NNN>_<datet
 
 All UI scenario tests in AI Maestro MUST follow these 14 rules. No exceptions.
 
+## CARDINAL RULE: only the UI moves a scenario forward
+
+**A scenario goes on to the next step only through UI interaction, simulating the user.** Never through direct API manipulation, and never by bypassing a bug in any way. **If a bug prevents the normal UI execution of a step, the step is never forced through the API. No exceptions: this tests the UI, not the API.**
+
+When a bug blocks a step in the UI:
+
+1. **Write it in a TRDD.** The API may be read to find the cause.
+2. **Fix it.** If it cannot be fixed, the whole scenario stops with an error and no further step runs.
+3. **Only when it is fixed**, go on with the same step in the UI, as the scenario planned it. Never skip, reorder, rewrite or drop a step to get past the bug.
+
+The API may be read for two purposes only: to verify that a UI action took effect, and to find the cause of a bug.
+
+It overrides every other rule in this file and in any older copy of it. Details: Rules 4 and 6.
+
 ---
 
 ## Rule 0 — Who you are in a scenario (CRITICAL)
@@ -66,6 +80,7 @@ Specifically:
 
 **Subagent write-guard (sentinel-gated).** The plugin ships a PreToolUse write-guard that confines scenario subagents to the project root / scratch. It is **inert** unless `${CLAUDE_PROJECT_DIR}/.claude/scenario_is_running.json` exists — the run owner (the run/batch skill) creates it at run start and deletes it at run end (gitignored). So the guard is armed only for the duration of a run; see `references/write-guard-rule.md`.
 
+<!-- cspell:ignore alexandre luckas jhonny genny teseo ecos -->
 **The hard blacklist — agents the runner must never interact with:**
 
 - Any agent whose `workingDirectory` is NOT under `~/agents/` — these are user-owned real agents (see explicit list below). Verify via `GET /api/agents?includeDeleted=false` before any interaction.
@@ -278,18 +293,22 @@ For directory fixtures, prepare the folder (with its initial file set or git bas
 When a step fails due to a bug or unexpected behavior:
 
 1. **STOP** the scenario at that step
-2. **DIAGNOSE** the issue (read logs, check state, inspect DOM)
+2. **DIAGNOSE** the issue (read logs, check state, inspect DOM, read the app's API), then **open a TRDD** on the bug (see below)
 3. **FIX** the code immediately
 4. **REBUILD** (`yarn build`) and restart the server if needed
 5. **RETRY** the failed step from the exact same state
-6. **LOOP** steps 2-5 until the step passes — no limit on attempts
-7. **RESUME** the scenario from the next step
+6. **LOOP** steps 2-5 until the step passes — no fixed limit on attempts
+7. **RESUME** the scenario from the next step, only after the failed step has passed in the UI
 
-Every fix attempt is logged in the report (Rule 5). The scenario is never abandoned — it either completes fully or runs out of context window.
+**If the bug cannot be fixed, STOP the whole scenario with an error.** That is the case when the cause cannot be found, when the fix is too big for the current branch, or when it needs a decision or an access that the runner does not have. Run no further step. Run the cleanup (Rule 1), write the report with verdict `FAIL`, and name the blocked step and the TRDD in it. Steps that did not run count as not run, never as passed. A batch may go on with its other scenarios.
+
+Every fix attempt is logged in the report (Rule 5). A scenario ends in one of two ways: every step passed in the UI, or it stopped with an error at the blocked step.
+
+**One TRDD per app bug.** Once the cause is understood, open a card in the consumer project with `trddgrep new --title "<symptom, no colon>" --task-type bugfix --body "<text>"`. The text holds the scenario and step, what the UI showed, what the API or the logs showed, and the cause with `file:line`. It is git-tracked: no credentials or private data. Search first (`trddgrep <pattern>`) and add to an existing card for the same bug. Note the fix commit in the card after the step passes. If the project has no `trddgrep` or no `design/` folder, put the same text in the report and name the bug in the final summary. The card does not replace the fix.
 
 **Rule 0.b and Rule 4 are one loop.** If a component does not do what the step expects, the cause (code, prompt, skill, configuration) is fixed in a committed file and the SAME step is retried. Never supply the component's output by hand through the UI or its chat.
 
-**This is Phase 1 of the two-phase protocol.** Rule 4 bug fixes are **IMMEDIATE** and land **in place on the current branch** — never in a worktree, never as a PR. They are committed during the overnight run alongside the scenario's report. The cron protocol (Rule 13) enforces this: Phase 1 only creates bug-fix commits on the current branch, never branches or PRs. Delayed work (improvements, redesigns, governance changes) goes into Rule 11, NOT here. If a change is too big for an in-place fix on the current branch, write it as a Rule 11 proposal instead and keep the scenario moving.
+**This is Phase 1 of the two-phase protocol.** Rule 4 bug fixes are **IMMEDIATE** and land **in place on the current branch** — never in a worktree, never as a PR. They are committed during the overnight run alongside the scenario's report. The cron protocol (Rule 13) enforces this: Phase 1 only creates bug-fix commits on the current branch, never branches or PRs. Delayed work (improvements, redesigns, governance changes) goes into Rule 11, NOT here. If a change is too big for an in-place fix on the current branch, and it blocks a step, the scenario stops as above and the change becomes a Rule 11 proposal.
 
 ---
 
@@ -321,7 +340,7 @@ The scenario report (`reports/scenarios-runner/<scenario-name>_<timestamp>.repor
 - Commit hash at start
 - Commit hash at end (if fixes were committed)
 - Start/end timestamps
-- Total steps: passed / failed / fixed / skipped
+- Total steps: passed / failed / fixed / not run (after a stop)
 - CLEAN-AFTER-YOURSELF verification: PASS / FAIL
 - STATE-WIPE verification: PASS / FAIL
 
@@ -338,11 +357,16 @@ The scenario report (`reports/scenarios-runner/<scenario-name>_<timestamp>.repor
 
 If the UI cannot accomplish a step, that is a **BUG** — fix it (Rule 4), don't bypass it.
 
-**Exception:** Read-only state verification (a `GET` to the app's API, checking files) is allowed at any time, for example to confirm after a UI action that the backend state matches what the UI shows. Reads never violate Rule 6.
+**Exception: reading.** Read-only access (a `GET` to the app's API, checking files) is allowed at any time, for two purposes:
 
-**A read never replaces the UI check.** Whatever the UI shows must be checked in the UI: a step with a visible result does not pass on an API response alone. Use a read for state that the UI does not show, or as a second check. If the UI and the API disagree, that is a **BUG** (Rule 4).
+1. **Verify** that an action step done in the UI took effect and works as expected.
+2. **Diagnose** when it did not: read the API to understand the cause of the bug, then open a TRDD on it (Rule 4).
 
-**Additional allowed surface:** pre/post-scenario fixture scripts (`setup-SCEN-NNN.sh`, `cleanup-SCEN-NNN.sh`) that run OUTSIDE the scenario step sequence. Prefer UI-driven setup/restore; use these only when a UI path is genuinely unavailable.
+The health and safety checks of Rules 0 and 7 also read the API; they are not scenario steps.
+
+**The API is never used to get past a step or a bug.** Every action step is performed in the UI, also when an API call would be faster or the UI is broken. A read does not replace the action, and it does not replace the visible check: a step with a visible result does not pass on an API response alone. If the UI and the API disagree, that is a **BUG** (Rule 4).
+
+**Fixture scripts:** `setup-SCEN-NNN.sh` and `cleanup-SCEN-NNN.sh` run OUTSIDE the scenario step sequence. Prefer UI-driven setup/restore; use these only for what the app's UI does not offer at all. A UI path that exists but is broken is a **BUG** (Rule 4), not a reason for a script. They never perform a scenario step, produce its result, or work around a bug.
 
 ### Bypass invalidates the entire run — restart from step 1
 
@@ -366,9 +390,9 @@ mutations may be DETECTED and reacted to by the system, potentially
 corrupting state that is hard to restore.
 
 "But the UI has a bug here" is a **Rule 4 FIX-AS-YOU-GO trigger**, never a
-Rule 6 bypass excuse. Repair the UI/API so the UI works, then resume.
-Read-only state verification remains fully allowed at any time — the
-invalidation rule applies only to state-mutating bypasses.
+Rule 6 bypass excuse. Repair the UI/API so the UI works, then resume; if that is not possible, stop (Rule 4).
+Reading to verify or to diagnose is not a bypass. Counting a step as done
+without doing it in the UI is one, also when nothing was mutated.
 
 ---
 

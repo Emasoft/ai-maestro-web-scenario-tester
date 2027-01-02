@@ -152,8 +152,8 @@ handling. Follow it for every step. The essentials (the skill expands each):
 2. **Snapshot SCOPED** — `page.snapshotForAI()` (track: "main" after the first),
    scoped to the subtree under test, never whole-page.
 3. **Act** via Playwright; **verify** from the scoped a11y text or a read-only
-   state check (`curl GET` — reads allowed, writes not; a visible result is always
-   checked in the UI — Rule 6).
+   state check (`curl GET` — reads allowed, writes not; never to skip a UI step, and a
+   visible result is always checked in the UI — Rule 6).
 4. **Screenshot the REGION** (region-capture helper, clipped — not the full
    page) to
    `${MAIN_PROJECT_ROOT}/reports_dev/scenarios-runner/screenshots/SCEN-${NNN}_${RUN_ID}/S<step>_${RUN_ID}_<short-desc>.jpg`,
@@ -189,15 +189,18 @@ When a step fails, **load the fix skill:**
    (`amwst-scenario-step.sh … S<NNN>`); server logs via
    `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/amwst-leantool.py" log <logfile>`
    (error lines only, never `tail`/`cat`); the relevant SOURCE read ranged
-   (locate the symbol → offset/limit Read), never whole files.
-3. Check `MEMORY.md` for a prior fix to the same pattern.
+   (locate the symbol → offset/limit Read), never whole files. The app's API may be
+   read (`GET` only) to find the cause, never used to get past the bug.
+3. Check `MEMORY.md` for a prior fix to the same pattern, then open a TRDD on the
+   bug (Rule 4).
 4. Edit the source with the Edit tool; check the fix with the lean wrappers:
    `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/amwst-leantool.py" tsc|eslint|vitest|pytest`
    (errors only, exit-code faithful). Use `typeCheckCommand`/`testCommand` from
    `scenarios.config.json` when set, else auto-detect from project markers.
 5. Build + restart (`buildCommand`/`restartCommand` from config, or the stack's
    conventional command), poll `healthEndpoint`, retry the SAME step. Loop
-   diagnose→fix→retry until pass (no attempt cap).
+   diagnose→fix→retry until pass (no attempt cap). If the bug cannot be fixed, stop
+   the whole scenario with verdict `FAIL` (Rule 4): cleanup, report, no further step.
 6. Record the fix in the report (file:line, root cause, verifying step id) and
    note the recurring pattern as one line in your own project-memory notes
    (`MEMORY.md`).

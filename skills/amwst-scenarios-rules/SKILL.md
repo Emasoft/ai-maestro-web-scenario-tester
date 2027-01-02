@@ -41,14 +41,16 @@ Copy this checklist and track your progress:
 
 ### The 14 rules (summary)
 
+**CARDINAL RULE:** only the UI moves a scenario forward. A blocking bug gets a TRDD and a fix, or the whole scenario stops with an error. Never the API, never a bypass.
+
 **Rule 0 (preamble, not counted): HUMAN-USER** — you play the human user, never an agent; Rule 0.b: observe, don't drive autonomous agents.
 
 1. **CLEAN-AFTER-YOURSELF** — Revert to pre-test state. Undo efficiently, not step-by-step.
 2. **0-IMPACT** — Never mutate existing user resources. Create test-prefixed elements, delete on cleanup.
 3. **STATE-WIPE** — Backup config files at start, restore at end via UI first, files second.
-4. **FIX-AS-YOU-GO** — STOP → DIAGNOSE → FIX → REBUILD → RETRY → LOOP → RESUME. No abandonment.
+4. **FIX-AS-YOU-GO** — STOP → DIAGNOSE → open a TRDD on the bug → FIX → REBUILD → RETRY → LOOP → RESUME. Not fixable: stop the whole scenario with `FAIL`, run no further step.
 5. **TRACK-AND-REPORT** — Log every step, bug, issue in the scenario report with IDs, status, screenshots.
-6. **STICK-TO-UI** — All interactions via browser. No curl mutations, no direct file edits, no bash deletions. Read-only API calls may confirm state, never replace a visible check.
+6. **STICK-TO-UI** — All interactions via browser. No curl mutations, no direct file edits, no bash deletions. API reads only verify a UI action or help find a bug's cause, never skip a step or get past a bug.
 7. **SAFE-SETUP** — Commit, record hash, build, start server, verify health, kill orphans BEFORE Phase 1.
 8. **DEV-BROWSER** — Drive the app via the `dev-browser` CLI (loaded via the `dev-browser:dev-browser` skill). Always snapshot the accessibility tree before interacting.
 9. **REPORT-FORMAT** — Follow the structured markdown template with frontmatter, steps, bugs, verification.
@@ -68,7 +70,7 @@ Reference skill — no direct output. Visible artifacts are the scenario report,
 |-----------|--------|
 | Rule 6 breach (about to use curl for cleanup) | STOP, find the UI path, or report as a BUG |
 | Rule 10 breach (missing or untimestamped screenshot) | Redo the step with correct path, continue |
-| Rule 4 breach (giving up on a failing step) | Re-enter the fix-retry loop, no abandonment |
+| Rule 4 breach (going on past a step that did not pass) | STOP, return to the failed step and fix it, or end the scenario with `FAIL` |
 | Rule 3 breach (file restore before UI delete) | Stop, delete via UI first, then compare files |
 | Rule 14 breach (wrong folder, or a worktree-local path) | Move it to the MAIN project-root `reports/` (final) or `reports_dev/` (screenshots, raw, private) |
 | Any rule conflicts with a faster shortcut | Rules win. Rules cannot be weakened. |
