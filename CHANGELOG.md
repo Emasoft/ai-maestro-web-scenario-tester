@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.15] — 2027-01-02
+
+### Bug Fixes
+
+- **publish:** Scan for secrets, commit only known files, block every validator failure ([#14](https://github.com/Emasoft/ai-maestro-web-scenario-tester/issues/14)) (e26c6fe)
+- **publish:** Let a retry pass when only an untracked file is left ([#14](https://github.com/Emasoft/ai-maestro-web-scenario-tester/issues/14)) (8bf451c)
+- **write-guard:** Block the command when the guard fails or times out ([#17](https://github.com/Emasoft/ai-maestro-web-scenario-tester/issues/17)) (e7cb3e6)
+
+### Documentation
+
+- List every skill in the role file, close the pipeline comparison ([#14](https://github.com/Emasoft/ai-maestro-web-scenario-tester/issues/14)) (4745cbe)
+- **agents:** Say how to handle a write-guard timeout ([#17](https://github.com/Emasoft/ai-maestro-web-scenario-tester/issues/17)) (ee6a3cc)
+- **agents:** Remove the closed relative-path gap from the main agent ([#17](https://github.com/Emasoft/ai-maestro-web-scenario-tester/issues/17)) (dc3b5e8)
+- **agents:** Cover every agent and failure kind of the write-guard ([#17](https://github.com/Emasoft/ai-maestro-web-scenario-tester/issues/17)) (003e91d)
+
+### Miscellaneous Tasks
+
+- Add the spelling words of the publish script and its tests ([#14](https://github.com/Emasoft/ai-maestro-web-scenario-tester/issues/14)) (8ed5dbe)
 ## [0.1.14] — 2027-01-01
 
 ### Bug Fixes
