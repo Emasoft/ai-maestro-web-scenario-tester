@@ -591,3 +591,61 @@ def test_quotes_in_command_do_not_break_the_parser(tmp_path):
 def test_guard_is_executable_shell():
     assert GUARD.exists()
     assert GUARD.read_text().startswith("#!/usr/bin/env bash")
+
+
+# ── Hook registration (issue #17) ────────────────────────────────────────────
+
+
+def run_hook_command(project_dir, plugin_root, *, sentinel):
+    """Run the exact command string of hooks.json. Returns (exit_code, stderr)."""
+    handler = hook_handler()
+    if sentinel:
+        (project_dir / ".claude").mkdir()
+        (project_dir / ".claude" / "scenario_is_running.json").write_text("{}")
+    env = {
+        "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+        "HOME": os.environ.get("HOME", "/root"),
+        "CLAUDE_PROJECT_DIR": str(project_dir),
+        "CLAUDE_PLUGIN_ROOT": str(plugin_root),
+    }
+    payload = {"tool_name": "Write", "tool_input": {"file_path": FORBIDDEN}}
+    proc = subprocess.run(
+        ["bash", "-c", handler["command"]],
+        input=json.dumps(payload),
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    return proc.returncode, proc.stderr
+
+
+def hook_handler():
+    """The one write-guard handler registered in hooks/hooks.json."""
+    config = json.loads((REPO_ROOT / "hooks" / "hooks.json").read_text())
+    (group,) = config["hooks"]["PreToolUse"]
+    (handler,) = group["hooks"]
+    return handler
+
+
+def test_hook_failure_is_set_to_block():
+    """Without this field Claude Code runs the command when the guard times out,
+    crashes or is missing."""
+    assert hook_handler()["onFailure"] == "block"
+
+
+def test_hook_command_runs_the_guard_during_a_run(tmp_path):
+    code, err = run_hook_command(tmp_path, REPO_ROOT, sentinel=True)
+    assert code == BLOCK
+    assert "BLOCKED by scenarios write-guard" in err
+
+
+def test_hook_command_fails_when_the_guard_is_missing_during_a_run(tmp_path):
+    """A failure, not exit 0: onFailure only acts on an exit code other than 0 and 2."""
+    code, _ = run_hook_command(tmp_path, tmp_path / "no-plugin", sentinel=True)
+    assert code not in (ALLOW, BLOCK)
+
+
+def test_hook_command_ignores_a_missing_guard_outside_a_run(tmp_path):
+    """onFailure must never block a session that runs no scenario."""
+    code, _ = run_hook_command(tmp_path, tmp_path / "no-plugin", sentinel=False)
+    assert code == ALLOW

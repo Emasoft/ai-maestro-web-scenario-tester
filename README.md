@@ -77,7 +77,8 @@ Then point Claude at the role:
 claude --agent web-scenario-tester-main-agent
 ```
 
-Requires Claude Code `>= 2.1.110`.
+Requires Claude Code `>= 2.1.295`, the first version with the `onFailure` hook setting. The
+write-guard needs it to block a command when the guard itself fails or times out.
 
 ## Usage
 

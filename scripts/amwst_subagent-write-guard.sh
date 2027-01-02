@@ -35,6 +35,8 @@
 # EXIT CODES
 #   0 — allow the tool call (also: no active scenario run → inert)
 #   2 — block the tool call (stderr becomes the reason shown to Claude)
+#   Any other exit code, a timeout or a missing script also blocks, through
+#   "onFailure": "block" in hooks/hooks.json (Claude Code 2.1.295 or later).
 #
 # DEPENDENCIES
 #   python3 (JSON parsing and path resolution — no jq, no GNU realpath)
@@ -146,7 +148,7 @@ fi
 # which is what the shell itself would do. Prints nothing and returns 1 when there is no cwd
 # in the payload — callers treat that as "cannot verify" and BLOCK. It does not resolve the
 # path itself: one python3 start per path is enough, and a slow guard runs into the hook
-# timeout, which lets the command through.
+# timeout, which blocks a command that may be legitimate.
 resolve_against_cwd() {
 	# shellcheck disable=SC2088  # '~' here are literal case-patterns, not expansions
 	case "$1" in

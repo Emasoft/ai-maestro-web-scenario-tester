@@ -103,7 +103,14 @@ the raw text, and `<project>/../..` starts with the project root. Versions up to
 affected, for `Write` targets as well as Bash. Paths are now resolved with `python3`, which
 the guard already needed, so every machine behaves the same; the tests also run with only
 the system tools on `PATH`. The hook timeout went from 10 to 60 seconds, because a guard
-that times out does not block.
+that timed out did not block.
+
+**Fixed 2027-01-02 — a guard that failed let the command through (issue #17).** By default
+Claude Code carries out the tool call when a `PreToolUse` hook times out, crashes or cannot
+start. On an overloaded machine one guard call ran for more than 74 seconds, past its 60
+second timeout. `hooks/hooks.json` now sets `"onFailure": "block"`, which needs Claude Code
+2.1.295 or later. Checked in live sessions with a stalled and with a missing guard script:
+the command ran before the change and is blocked after it.
 
 ### `--restricted` (Claude Code 2.1.248) — not a substitute for this guard
 
@@ -172,6 +179,10 @@ does (before it even reads stdin) is check for a run sentinel —
 ${CLAUDE_PROJECT_DIR}/.claude/scenario_is_running.json
 ```
 
+The hook command in `hooks/hooks.json` makes the same check before it starts the script.
+Without that, `"onFailure": "block"` would block every matched tool call in every session
+whenever the script cannot start, for example when its plugin folder is gone.
+
 If `CLAUDE_PROJECT_DIR` is unset or the sentinel is absent, the script
 `exit 0`s immediately and does nothing. So in any normal (non-scenario) session
 the guard is inert and zero-cost. It only enforces the write-root allowlist
@@ -232,6 +243,11 @@ The script (`scripts/amwst_subagent-write-guard.sh`, shipped with the plugin):
   paths in `cd`, `git -C`, file redirection, and `rm`/`mv`/`cp`/`mkdir`/`touch`/
   `tee`/`chmod`/`chown`/`dd`/`install`/`ln`/`sed -i`.
 - Exit code 2 blocks the tool call; the stderr message becomes the reason Claude sees.
+- A timeout, a crash or a missing script blocks it too. The reason then reads `timed out` or
+  `failed`, followed by `blocking because onFailure is "block"`. After a timeout, run the
+  command again when the machine is less busy. If every call is blocked this way, the agent
+  cannot delete the sentinel either: delete `.claude/scenario_is_running.json` by hand in a
+  terminal, then start a new session.
 
 ## Extending the guard for your project
 
