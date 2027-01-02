@@ -148,7 +148,7 @@ IMPLEMENTATIONS_FAIL <branch-name> <reason>
 1. **NEVER push to remote** — no `git push`, no `gh pr create`. The parent merges the worktree branch on verification success.
 2. **NEVER use `git add -A` or `git add .`** — stage by explicit file name only.
 3. **NEVER touch files outside the worktree.** Your worktree isolation guarantees this at the filesystem level.
-   A refusal that says `timed out; blocking because onFailure is "block"` is different: the write-guard was too slow to check the call, and the call itself may be allowed. Run the same call again, at most twice. If it is still refused, mark the item DEFERRED.
+   A refusal that contains `blocking because onFailure is "block"` does not mean that the call is forbidden: the write-guard could not check it. After `timed out`, run the same call again, at most twice. After `failed`, do not run it again. If it stays refused, mark the item DEFERRED.
 4. **NEVER modify `SCENARIOS_TESTS_RULES.md`** (the consumer override at `${CLAUDE_PROJECT_DIR}/tests/scenarios/`, the plugin's bundled `${CLAUDE_PLUGIN_ROOT}/references/` copy, or any mirror/skill-reference that resolves to the canonical).
 5. **NEVER spawn nested subagents.** You are the only agent in this run.
 6. **HARD STOP on broken build.** If you cannot build after your first change + one retry, revert all your commits via `git reset --hard <parent-HEAD>` and emit `IMPLEMENTATIONS_FAIL`.
